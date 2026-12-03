@@ -60,7 +60,7 @@ ACT.baby=()=>{if(!S.partner)return;if(!useM(1))return;if(ch(S.star?1:.45)){babyN
 
 /* ---------- Şarkı kampanyaları (yayından sonra) ---------- */
 const CAMPS=[{id:'radyo',n:'Radyo turu',ic:'📻',d:'Radyolarda dönüş · ilgi ×1,25',b:150000,f:.6,m:1.25},{id:'playlist',n:'Playlist ajansı',ic:'📃',d:'Editoryal liste şansı · ilgi ×1,2',b:80000,f:.4,m:1.2,ed:1},
- {id:'influ',n:'Influencer kampanyası',ic:'🤳',d:'TikTok\'ta viral şansı ↑ · ilgi ×1,2',b:120000,f:.9,m:1.2,vir:1},{id:'tubead',n:'TubeX reklamı',ic:'▶️',d:'Klip izlenmesi ×1,3',b:100000,f:.5,m:1.05,tube:1},
+ {id:'influ',n:'Influencer kampanyası',ic:'🤳',d:'Loopz\'da viral şansı ↑ · ilgi ×1,2',b:120000,f:.9,m:1.2,vir:1},{id:'tubead',n:'TubeX reklamı',ic:'▶️',d:'Klip izlenmesi ×1,3',b:100000,f:.5,m:1.05,tube:1},
  {id:'billboard',n:'Billboard (İstanbul)',ic:'🏙',d:'Şehir şehir dev afiş · ilgi ×1,15 · hayran ↑',b:400000,f:1.2,m:1.15,fans:1},{id:'remix',n:'Remix çıkar',ic:'🎛',d:'Ünlü bir DJ ile remix · ilgi ×1,35 · 1 hak',b:250000,f:.3,m:1.35,hak:1}];
 const campCost=c=>Math.round(c.b+S.fol*c.f);
 ACT.camp=(id,cid)=>{const s=S.songs.find(x=>x.id===id),c=CAMPS.find(x=>x.id===cid);s.camps=s.camps||{};if(s.camps[cid]===S.qt){toast('Bu kampanya bu 3 ayda zaten yapıldı.');return}const cost=campCost(c);if(!canPay(cost)){toast('Paran yetmiyor: '+fmtS(cost));return}if(c.hak&&!useM(1))return;S.money-=cost;s.camps[cid]=S.qt;
@@ -153,7 +153,7 @@ function ageUpQ(){if(!S.alive)return;closeSheet();
  if(S.q>=4){S.q=0;yearTick()}
  S.happy=clamp(S.happy+((55+(S.house?HOUSES.find(x=>x.id===S.house).hap:0)+(S.car&&CARS.find(x=>x.id===S.car)?CARS.find(x=>x.id===S.car).pr/2:0)+(S.partner?8:0))-S.happy)*.06+R(-1,1));
  if(S.fol>6e7)S.fol=Math.round(6e7+(S.fol-6e7)*.7);
- if(S.genre&&S.age>=16){S.offers=S.offers.filter(o=>o.k!=='brand'||ch(.5));if(S.fame>=20&&ch(.45)){const w=pick([['Instagram paylaşımı',1,0],['Reklam filmi',3,1],['Marka yüzlüğü',8,1]]);S.offers.push({id:S.nid++,k:'brand',n:pick(BRANDS),w:w[0],m:w[2],pay:Math.max(25000,Math.round(S.fol*RF(.3,.7)*(1+stil()/30)*w[1]*(S.manager?1.25:1)/1000)*1000)})}if(!S.contract&&S.fame>=15&&released().length&&ch(.18)&&S.offers.filter(o=>o.k==='label').length<2)genLabel()}
+ if(S.genre&&S.age>=16){S.offers=S.offers.filter(o=>o.k!=='brand'||ch(.5));if(S.fame>=20&&ch(.45)){const w=pick([['Picstar paylaşımı',1,0],['Reklam filmi',3,1],['Marka yüzlüğü',8,1]]);S.offers.push({id:S.nid++,k:'brand',n:pick(BRANDS),w:w[0],m:w[2],pay:Math.max(25000,Math.round(S.fol*RF(.3,.7)*(1+stil()/30)*w[1]*(S.manager?1.25:1)/1000)*1000)})}if(!S.contract&&S.fame>=15&&released().length&&ch(.18)&&S.offers.filter(o=>o.k==='label').length<2)genLabel()}
  calcFame();
  if(!S._skipEv)pickEvents();
  if(S.health<=0){S.alive=false;log('Sağlığın daha fazla dayanamadı. Hayata gözlerini yumdun.','bad')}
@@ -197,7 +197,7 @@ EVENTS.push(
   {t:'Kabul et',fn:()=>{S.money+=Math.round(S.fol*.8+5e5);S.fol=Math.round(S.fol*.94);log('Mitinge çıktın. Para iyiydi ama hayranlarının bir kısmı küstü.','dim')}},{t:'Kibarca reddet',fn:()=>log('Siyasetin dışında kalmayı seçtin.')}]},
  {id:'dizimuzik',min:16,c:()=>S.fame>=20&&S.genre,title:'Dizi jeneriği',text:()=>'Yeni bir prime-time dizinin yapımcısı jenerik şarkısını senin yapmanı istiyor.',ch:[
   {t:'Kabul et (2 hak)',fn:()=>{S.months=Math.max(0,S.months-2);const m=R(5,15)*1e5;S.money+=m;S.months+=1;ACT.write();closeSheet();const s=S.songs[0];s.q=Math.min(100,s.q+10);s.t+=' (Dizi Müziği)';log(`Dizi jeneriğini üstlendin: ${fmtS(m)} ücret. Şarkı demo listende.`,'good')}},{t:'Reddet',fn:()=>{}}]},
- {id:'hack',min:16,c:()=>S.fol>20000,title:'Hesabın hacklendi',text:()=>'Instagram hesabın ele geçirildi. Hacker fidye istiyor.',ch:[
+ {id:'hack',min:16,c:()=>S.fol>20000,title:'Hesabın hacklendi',text:()=>'Picstar hesabın ele geçirildi. Hacker fidye istiyor.',ch:[
   {t:'Fidyeyi öde (₺150 B)',fn:()=>{S.money-=150000;log('Fidyeyi ödedin, hesabın geri geldi.','dim')}},{t:'Destek ekibiyle uğraş',fn:()=>{if(ch(.6))log('Hesabını geri aldın.','good');else{S.fol=Math.round(S.fol*.93);log('Hesabın günlerce kapalı kaldı, takipçi kaybettin.','bad')}}}]},
  {id:'yabanci',min:18,c:()=>S.fame>=45,title:'Yurt dışı iş birliği',text:()=>`Ünlü bir ${pick(['Amerikalı','İngiliz','Koreli','Fransız'])} prodüktör seninle şarkı yapmak istiyor.`,ch:[
   {t:'Kabul et (2 hak)',fn:()=>{S.months=Math.max(0,S.months-1);ACT.write();closeSheet();const s=S.songs[0];s.q=Math.min(100,s.q+15);s.fb=2.2;s.feat='Global prodüktör';log(`Yurt dışı iş birliği: "${s.t}" demo listende, global çıkış şansı yüksek!`,'gold')}},{t:'Reddet',fn:()=>{}}]},

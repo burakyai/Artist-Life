@@ -184,9 +184,9 @@ ACT.gig=id=>{const v=VENUES.find(x=>x.id===id);if(S.age<v.age||S.fame<v.fame)ret
  S.gigN=S.gigN||{};const rep=1/(1+(S.gigN[v.id]||0)*.6);S.gigN[v.id]=(S.gigN[v.id]||0)+1;const gross=Math.round(RF(v.pay[0],v.pay[1])*mult*rep),fans=Math.round(RF(v.fans[0],v.fans[1])*(great?1.4:good?1:.3)*rep);
  S.fol+=Math.round(fans*.5);S.skill=clamp(S.skill+.5);add('health',-v.m*.5);const b=income(gross,'gig');
  log(`${v.n} (${v.loc}): ${great?'Ayakta alkışlandın!':good?'Güzel bir gösteriydi.':'Sahne kötü geçti, seyirci soğuktu.'} Net ${fmtS(b.net)}, +${num(fans)} hayran.`,great?'good':good?'':'bad');calcFame();sheet('kariyer')};
-ACT.post=()=>{if(S.posts>=4){toast('Bu yıl yeterince paylaştın.');return}S.posts++;const g=Math.round(30+S.fol*RF(.004,.012)*(1+stil()/40));S.fol+=g;add('happy',1);log(`Instagram'a yeni kombinini paylaştın. +${num(g)} takipçi`);calcFame();sheet('kariyer')};
+ACT.post=()=>{if(S.posts>=4){toast('Bu yıl yeterince paylaştın.');return}S.posts++;const g=Math.round(30+S.fol*RF(.004,.012)*(1+stil()/40));S.fol+=g;add('happy',1);log(`Picstar'a yeni kombinini paylaştın. +${num(g)} takipçi`);calcFame();sheet('kariyer')};
 function ttCost(){return Math.round(20000+S.fol*1.2)}
-ACT.tiktok=()=>{const s=released().sort((a,b)=>b.ra-a.ra)[0];if(!s){toast('Önce bir şarkı yayınla.');return}if(S.tiktok){toast('Bu yıl zaten kampanya yaptın.');return}if(!pay(ttCost()))return;S.tiktok=1;s.pot*=1.5;log(`"${s.t}" için TikTok kampanyası başlattın. Viral olma şansı arttı.`,'good');sheet('kariyer')};
+ACT.tiktok=()=>{const s=released().sort((a,b)=>b.ra-a.ra)[0];if(!s){toast('Önce bir şarkı yayınla.');return}if(S.tiktok){toast('Bu yıl zaten kampanya yaptın.');return}if(!pay(ttCost()))return;S.tiktok=1;s.pot*=1.5;log(`"${s.t}" için Loopz kampanyası başlattın. Viral olma şansı arttı.`,'good');sheet('kariyer')};
 function income(gross,src){let lab=0,mgr=0;if(S.contract&&S.contract.is360&&src!=='stream')lab=gross*.3;let a=gross-lab;if(S.manager&&(src==='gig'||src==='brand')){mgr=a*S.manager.cut;a-=mgr}const tax=a*(typeof taxR==='function'?taxR(a):.2),net=a-tax;S.money+=net;S.yr[src]+=net;S.tot[src]+=net;S.tot.all+=net;return {gross,lab,mgr,tax,net}}
 ACT.accept=id=>{const o=S.offers.find(x=>x.id===id);if(!o)return;
  if(o.k==='label'){if(S.contract){toast('Zaten sözleşmen var.');return}S.contract={n:o.n,t:o.t,adv:o.adv,roy:o.roy,yrs:o.yrs,left:o.yrs,req:o.req,rel:0,is360:o.is360,unrec:o.adv};S.money+=o.adv;S.offers=S.offers.filter(x=>x.k!=='label');log(`${o.n} ile ${o.yrs} yıllık ${o.is360?'360°':'standart'} sözleşme imzaladın! Avans: ${fmtS(o.adv)}`,'gold')}
@@ -297,7 +297,7 @@ function ageUp(){if(!S.alive)return;
 function genOffers(){if(!S.genre||S.age<16)return;const f=S.fame;S.offers=S.offers.filter(o=>o.k==='label'&&ch(.3));
  if(!S.contract&&f>=15&&released().length&&ch(.65)){const n=R(1,2);for(let i=0;i<n;i++)genLabel()}
  if(!S.manager&&f>=26&&ch(.4))S.offers.push({id:S.nid++,k:'mgr',n:pick(MANAGERS),cut:pick([.12,.15,.18,.2])});
- if(f>=20){const n=R(0,2)+(S.manager?1:0);for(let i=0;i<n;i++){const w=pick([['Instagram paylaşımı',1,0],['Reklam filmi',3,1],['Marka yüzlüğü',8,1]]);S.offers.push({id:S.nid++,k:'brand',n:pick(BRANDS),w:w[0],m:w[2],pay:Math.max(25000,Math.round(S.fol*RF(.6,1.4)*(1+stil()/30)*w[1]*(S.manager?1.25:1)/1000)*1000)})}}}
+ if(f>=20){const n=R(0,2)+(S.manager?1:0);for(let i=0;i<n;i++){const w=pick([['Picstar paylaşımı',1,0],['Reklam filmi',3,1],['Marka yüzlüğü',8,1]]);S.offers.push({id:S.nid++,k:'brand',n:pick(BRANDS),w:w[0],m:w[2],pay:Math.max(25000,Math.round(S.fol*RF(.6,1.4)*(1+stil()/30)*w[1]*(S.manager?1.25:1)/1000)*1000)})}}}
 
 /* ============ Olaylar ============ */
 const EVENTS=[

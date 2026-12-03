@@ -1,7 +1,7 @@
 /* ============ BÜYÜK PAKET: menajer, şirkete teklif, miras, emlak, vergi, mafya, merch ============ */
 function bigInit(){const d={re:null,untaxed:0,maf:null,merch:null};Object.keys(d).forEach(k=>{if(S[k]===undefined)S[k]=d[k]});
  if(!S.re)S.re={own:[],list:[],ly:-1};}
-CAMPS.push({id:'sosyal',n:'Sosyal medya PR',ic:'📱',d:'Instagram, TikTok ve X\'te ücretli tanıtım · ilgi ×1,2 · takipçi ↑',b:60000,f:.5,m:1.2,fans:1});
+CAMPS.push({id:'sosyal',n:'Sosyal medya PR',ic:'📱',d:'Picstar, Loopz ve Chirp\'te ücretli tanıtım · ilgi ×1,2 · takipçi ↑',b:60000,f:.5,m:1.2,fans:1});
 
 /* ---------- Menajer ---------- */
 ACT.mgrSearch=()=>{if(S.manager){toast('Zaten bir menajerin var.');return}if(S.age<16){toast('16 yaşını bekle.');return}if(!canPay(50000)){toast('Menajer ajansı ücreti ₺50 B');return}if(!useM(1))return;S.money-=50000;

@@ -18,10 +18,10 @@ const WATCHES=[{id:'spor',n:'Dijital spor saat',p:6000,st:1},{id:'celik',n:'Çel
 const CARS2=[{id:'elektrik',n:'Elektrikli sedan',ic:'🔋',p:3200000,up:90000,pr:7},{id:'klasik',n:'Klasik Amerikan',ic:'🚘',p:8500000,up:400000,pr:15},{id:'luks',n:'Lüks sedan',ic:'🚖',p:12000000,up:500000,pr:17},{id:'cabrio',n:'Üstü açık spor',ic:'🏎',p:24000000,up:900000,pr:24},{id:'hiper',n:'Hiper otomobil',ic:'🚀',p:180000000,up:6000000,pr:45}];
 CARS2.forEach(c=>{if(!CARS.some(x=>x.id===c.id))CARS.push(c)});CARS.sort((a,b)=>a.p-b.p);
 const HFEAT=[{id:'studyo',n:'Ev stüdyosu',ic:'🎙',p:2500000,d:'Ücretsiz kayıt · kalite +18'},{id:'havuz',n:'Havuz',ic:'🏊',p:3000000,d:'Mutluluk +5/yıl'},{id:'sinema',n:'Sinema odası',ic:'🎞',p:1200000,d:'Mutluluk +3/yıl'},{id:'spor',n:'Ev spor salonu',ic:'🏋',p:900000,d:'Sağlık +3/yıl'},{id:'gardirop',n:'Giyinme odası',ic:'👔',p:1500000,d:'Stil +3'},{id:'parti',n:'Parti bahçesi',ic:'🎉',p:2000000,d:'Arkadaş yakınlığı +5/yıl'},{id:'akilli',n:'Akıllı ev sistemi',ic:'🏠',p:700000,d:'Mutluluk +2/yıl'},{id:'heli',n:'Helikopter pisti',ic:'🚁',p:15000000,d:'Mutluluk +4/yıl · prestij'}];
-const SOC=[{id:'ig',n:'Instagram',ic:'📸',c:'#e1306c',w:.55,acts:[['post','Kombin paylaş','Stilin ne kadar iyiyse o kadar takipçi','👗'],['story','Kulis hikayesi','Hayranlarla bağ kur','🎞'],['live','Canlı yayın','Mutluluk ↑ · takipçi ↑','🔴']]},
- {id:'tt',n:'TikTok',ic:'🎵',c:'#25f4ee',w:.4,acts:[['trend','Trend videosu','Son şarkının viral şansı ↑','📈'],['dans','Dans challenge başlat','Şansa bağlı büyük patlama','💃']]},
+const SOC=[{id:'ig',n:'Picstar',ic:'📸',c:'#e1306c',w:.55,acts:[['post','Kombin paylaş','Stilin ne kadar iyiyse o kadar takipçi','👗'],['story','Kulis hikayesi','Hayranlarla bağ kur','🎞'],['live','Canlı yayın','Mutluluk ↑ · takipçi ↑','🔴']]},
+ {id:'tt',n:'Loopz',ic:'🎵',c:'#25f4ee',w:.4,acts:[['trend','Trend videosu','Son şarkının viral şansı ↑','📈'],['dans','Dans challenge başlat','Şansa bağlı büyük patlama','💃']]},
  {id:'yt',n:'TubeX kanalı',ic:'▶️',c:'#ff3b30',w:.25,acts:[['vlog','Vlog yükle','Abone ↑','🎥'],['kamera','Klip kamera arkası','Abone ↑ · klibe ilgi ↑','🎬']]},
- {id:'x',n:'X',ic:'✖️',c:'#9aa0a6',w:.15,acts:[['tweet','Gündeme dair tweet at','Risk: polemik çıkabilir','💬'],['soru','Hayranlara soru-cevap','Güvenli · mutluluk ↑','❓']]}];
+ {id:'x',n:'Chirp',ic:'✖️',c:'#9aa0a6',w:.15,acts:[['tweet','Gündeme dair tweet at','Risk: polemik çıkabilir','💬'],['soru','Hayranlara soru-cevap','Güvenli · mutluluk ↑','❓']]}];
 const AWCER={mikrofon:'Altın Mikrofon Müzik Ödülleri',klip:'TubeX Klip Ödülleri',global:'Global Müzik Ödülleri'};
 
 function extInit(){const d={q:0,qt:0,pend:{spo:0,tube:0,fizzy:0,pear:0},bank:0,loan:0,port:{},mkt:null,friends:[],star:false,smw:{ig:.55,tt:.4,yt:.25,x:.15},smc:{},places:{},watches:[],hup:{},chart:null,advYr:-1};
@@ -36,10 +36,10 @@ function addF(n,k){S.fol+=n;if(k)S.smw[k]=Math.min(1.2,(S.smw[k]||.2)+.01);calcF
 /* ---------- Sosyal medya ---------- */
 ACT.soc=(k,a)=>{S.smc[k]=S.smc[k]||0;if(S.smc[k]>=4){toast('Bu yıl bu hesapta yeterince paylaştın.');return}S.smc[k]++;const st=stil(),F=S.fol;let g=0;
  const last=released().sort((x,y)=>y.ra-x.ra||y.id-x.id)[0];
- if(a==='post'){g=30+F*RF(.002,.006)*(1+st/40);log(`Instagram'a yeni kombinini paylaştın. +${num(g)} takipçi`)}
+ if(a==='post'){g=30+F*RF(.002,.006)*(1+st/40);log(`Picstar'a yeni kombinini paylaştın. +${num(g)} takipçi`)}
  if(a==='story'){g=20+F*RF(.0015,.004);add('happy',1);log(`Stüdyodan kulis hikayesi paylaştın. +${num(g)} takipçi`)}
- if(a==='live'){g=15+F*RF(.0015,.0035);add('happy',4);log(`Instagram'da canlı yayın açtın, hayranlarla sohbet ettin. +${num(g)} takipçi`,'good')}
- if(a==='trend'){g=25+F*RF(.002,.005);if(last){last.pot*=1.2;S.tiktok=1}log(`TikTok'ta trend videosu çektin${last?` ("${last.t}" ile)`:''}. +${num(g)} takipçi`)}
+ if(a==='live'){g=15+F*RF(.0015,.0035);add('happy',4);log(`Picstar'da canlı yayın açtın, hayranlarla sohbet ettin. +${num(g)} takipçi`,'good')}
+ if(a==='trend'){g=25+F*RF(.002,.005);if(last){last.pot*=1.2;S.tiktok=1}log(`Loopz'da trend videosu çektin${last?` ("${last.t}" ile)`:''}. +${num(g)} takipçi`)}
  if(a==='dans'){if(ch(S.star?1:.15)){g=F*RF(.05,.1)+500;if(last)last.pot*=2;log(`Dans challenge'ın patladı! Herkes "${last?last.t:'senin şarkın'}" ile video çekiyor. +${num(g)} takipçi`,'gold')}else{g=10+F*.002;log('Dans challenge pek tutmadı.','dim')}}
  if(a==='vlog'){g=20+F*RF(.0015,.0045);log(`TubeX kanalına vlog yükledin. +${num(g)} abone`)}
  if(a==='kamera'){g=20+F*RF(.0015,.004);const c=released().find(x=>x.clip);if(c)c.pot*=1.1;log(`Klip kamera arkası videosu yayınladın. +${num(g)} abone`)}

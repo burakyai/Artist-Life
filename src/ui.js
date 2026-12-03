@@ -89,7 +89,7 @@ function shKariyer(){let h='';
  h+=sec('Gelişim');
  h+=row('ACT.practice()','🎧','Prova','Yetenek ↑','1 hak')+row('ACT.coach()','🎙','Vokal koçu','₺40 B · yetenek ↑↑','1 hak');
  if(S.age>=17&&S.age<=26&&!S.grad)h+=row('ACT.kons()','🏛',S.kons?`Konservatuvar (${4-S.kons+1}. yıl)`:'Konservatuvar sınavı',S.kons?'Her yıl 4 ay ders · yetenek ↑↑↑':'Kazanırsan 4 yıl eğitim',S.kons?'Öğrenci':'1 hak',!!S.kons);
- h+=sec('Sosyal medya')+row("sheet('kariyer',{t:'soc',title:'Sosyal medya'})",'📱','Hesapların',`Instagram ${num(fol('ig'))} · TikTok ${num(fol('tt'))} · TubeX ${num(fol('yt'))} · X ${num(fol('x'))}`,'›');
+ h+=sec('Sosyal medya')+row("ACT.smOpen()",'📸','Picstar',`${num(fol('ig'))} takipçi${(typeof smUnread==='function'&&smUnread())?` · <b style="color:#ff3040">${smUnread()} yeni mesaj</b>`:' · akış, mesajlar, profil'}`,'›')+row("sheet('kariyer',{t:'soc',title:'Sosyal medya'})",'📱','Diğer hesapların',`Loopz ${num(fol('tt'))} · TubeX ${num(fol('yt'))} · Chirp ${num(fol('x'))}`,'›');
  h+=sec('Anlaşmalar');
  if(S.contract)h+=contractCard();
  else h+=note('Bağımsız sanatçısın: dağıtımcı dijital gelirinin %15\'ini alır. Şöhretin 15\'i geçip şarkı yayınladığında plak şirketleri kapını çalar.');
