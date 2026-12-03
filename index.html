@@ -257,7 +257,7 @@ window.addEventListener('error',e=>show((e.message||'')+' @'+(e.lineno||'')+':'+
 </script>
 <script>
 try{if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APPV='2026.12.03-221319';
+const APPV='2026.12.03-221817';
 (function(){try{if(!/github\.io$/.test(location.hostname))return;const chk=()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV&&!sessionStorage.getItem('upd'+m[1])){sessionStorage.setItem('upd'+m[1],'1');location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}).catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}catch(e){}})();
 /* ============ Yardımcılar ============ */
 const $=id=>document.getElementById(id);
@@ -5180,6 +5180,12 @@ const vNum=n=>n>=1e9?(n/1e9).toFixed(1).replace('.',',')+' Mr':n>=1e6?(n/1e6).to
 function npcKeys(){const ks=[];S.friends.forEach(f=>ks.push('f:'+f.id));if(S.partner)ks.push('p:'+S.partner.id);const n=S.fame>=15?5:2;for(let i=0;i<n;i++)ks.push('r:'+pick(ARTISTS2));return ks.filter(k=>smNpc(k))}
 const npcFame=k=>k.startsWith('r:')?40+smHash(k)%50:k.startsWith('f:')?((S.friends.find(x=>'f:'+x.id===k)||{}).fame||5):8;
 
+/* ---- Video izlenme tavanı ve TubeX geliri ---- */
+const VCAP=()=>R(3e6,1e7);
+const YTRPM={vlog:.06,canli:.05,kamera:.05,lyric:.03,soru:.04};
+const ytPartner=()=>fol('yt')>=1000;
+function vidInit(p){p.cap=p.cap||VCAP();p.v=Math.min(p.v,p.cap);p.pv=Math.min(p.cap,Math.round(p.v*R(4,10)*(1+S.fame/60)));return p}
+function ytEarn(list){if(!ytPartner())return 0;let g=0;list.forEach(([p,dv])=>{g+=dv*(YTRPM[p.k]||.04)});if(g<1)return 0;const r=income(Math.round(g),'stream');const k=r.net/g;list.forEach(([p,dv])=>{p.e=(p.e||0)+dv*(YTRPM[p.k]||.04)*k});const A=appS().yt;A.eq=(A.eq||0)+r.net;A.et=(A.et||0)+r.net;return r.net}
 /* ---- Şarkı reklamları (TubeX / Loopz / Chirp) ---- */
 const ADT=[{n:'Küçük kampanya',m:1,b:.12,f:.004},{n:'Orta kampanya',m:4,b:.3,f:.012},{n:'Dev kampanya',m:14,b:.65,f:.035}];
 const adCost=i=>Math.round(120000*ADT[i].m*(1+S.fame/30)/1000)*1000;
@@ -5194,15 +5200,16 @@ function adBox(k){const ss=songsRel();if(!ss.length)return `<div class="xnote">R
 /* ---- Çeyrek sonu: diğer uygulamaların akışları ---- */
 function xTick(){if(!S.alive||S.age<12)return;const A=appS();const ks=npcKeys();if(!ks.length)return;
  // Loopz
- for(let i=0;i<3;i++){const k=pick(ks),f=npcFame(k);A.tt.feed.unshift({id:S.nid++,key:k,t:pick(LZT),snd:pick(songsRel().length&&ch(.35)?[songsRel()[0].t]:ARTSONG),v:Math.round((f>20?2e5*Math.pow(f/10,1.8):R(2e3,9e4))*RF(.5,1.6)),q:S.qt,sc:pick(['dans','komik','tatil','kulis','kombin'])})}
+ for(let i=0;i<3;i++){const k=pick(ks),f=npcFame(k);A.tt.feed.unshift({id:S.nid++,key:k,t:pick(LZT),snd:pick(songsRel().length&&ch(.35)?[songsRel()[0].t]:ARTSONG),v:Math.min(VCAP(),Math.round((f>20?2e5*Math.pow(f/10,1.8):R(2e3,9e4))*RF(.5,1.6))),q:S.qt,sc:pick(['dans','komik','tatil','kulis','kombin'])})}
  // TubeX
- for(let i=0;i<2;i++){const k=pick(ks.filter(x=>x.startsWith('r:')||x.startsWith('f:'))),f=npcFame(k);if(!k)break;const mv=k.startsWith('r:')&&ch(.6);A.yt.feed.unshift({id:S.nid++,key:k,t:mv?`${smNpc(k).n} - ${pick(ARTSONG)} (Official Video)`:pick(YTT),v:Math.round((f>20?1e5*Math.pow(f/10,2):R(500,4e4))*RF(.5,1.5)),dur:mv?`${R(2,4)}:${String(R(0,59)).padStart(2,'0')}`:`${R(6,24)}:${String(R(0,59)).padStart(2,'0')}`,q:S.qt,sc:mv?pick(['konser','sokak','sevgili']):pick(['vlog','studyo','tatil'])})}
+ for(let i=0;i<2;i++){const k=pick(ks.filter(x=>x.startsWith('r:')||x.startsWith('f:'))),f=npcFame(k);if(!k)break;const mv=k.startsWith('r:')&&ch(.6);A.yt.feed.unshift({id:S.nid++,key:k,t:mv?`${smNpc(k).n} - ${pick(ARTSONG)} (Official Video)`:pick(YTT),v:Math.min(VCAP(),Math.round((f>20?1e5*Math.pow(f/10,2):R(500,4e4))*RF(.5,1.5))),dur:mv?`${R(2,4)}:${String(R(0,59)).padStart(2,'0')}`:`${R(6,24)}:${String(R(0,59)).padStart(2,'0')}`,q:S.qt,sc:mv?pick(['konser','sokak','sevgili']):pick(['vlog','studyo','tatil'])})}
  // Chirp
  for(let i=0;i<4;i++){const r=Math.random();let it;if(r<.35){const k=pick(ks);it={key:k,t:smFill(pick(CHT_NPC))}}else if(r<.7&&S.fame>=8){it={h:smFanH(),t:smFill(pick(CHT_FAN))}}else if(S.fame>=20&&ch(.6)){it={h:pick(['muzikgundem','magazinhaber','listeler_tr','sahnetr']),t:smFill(pick(CHT_NEWS)),news:1}}else{it={h:smHatH(),t:smFill(pick(SMC_HAT))}}
   it.id=S.nid++;it.q=S.qt;it.l=Math.round(R(5,400)*(1+S.fame/8));it.rt=Math.round(it.l*RF(.05,.3));it.rp=Math.round(it.l*RF(.02,.15));A.x.feed.unshift(it)}
  ['tt','yt','x'].forEach(k=>{if(A[k].feed.length>30)A[k].feed.length=30;if(A[k].mine.length>40)A[k].mine.length=40});
  /* izlenmeler zamanla artar */
- ['tt','yt'].forEach(k=>A[k].mine.forEach(p=>{if(!p.ad)p.v=Math.round(p.v*RF(1.02,1.12))}))}
+ A.yt.eq=0;const ye=[];['tt','yt'].forEach(k=>A[k].mine.forEach(p=>{if(p.ad)return;if(!p.cap)vidInit(p);const dv=Math.max(0,Math.round((p.pv-p.v)*RF(.15,.35)));p.v=Math.min(p.cap,p.v+dv);if(p.l)p.l=Math.round(p.v*.09);if(k==='yt'&&dv)ye.push([p,dv])}));
+ const net=ytEarn(ye);if(net>=1)log(`TubeX kanal gelirin (video reklamları): ${fmtS(net)}`,'good')}
 {const _aq=ageUpQ;ageUpQ=function(){const was=S&&S.alive;_aq.apply(this,arguments);try{if(was&&S.alive&&S.age>=12)xTick()}catch(e){}}}
 const ARTSONG=['Gece Mavisi','Yüksek Sesle','Kalbim Kırık','Sokak Lambası','Hız Limiti','Yalan Dünya','Son Durak','Neon','Altın Çağ','Rüzgâr','Kırmızı Işık','Paramparça'];
 const LZT=['Bu sesle dans etmeyen kalmasın 💃','POV: stüdyoda gece 3','Bunu deneyen var mı? 😂','Yeni challenge başlıyor!','Bir gün böyle 🎧','Sahne arkası 👀'];
@@ -5229,7 +5236,7 @@ ACT.ttMake=kk=>{const T=LZK.find(x=>x.k===kk);if(!T)return;const last=songsRel()
  else if(kk==='duet'){add('happy',3);log(`Loopz'da bir hayranının videosuna düet attın, ortalık yıkıldı. +${num(g)} takipçi`,'good')}
  else log(`Loopz'a ${T.n.toLowerCase()} videosu yükledin. +${num(g)} takipçi`);
  if(!boom&&ch(.07)){boom=1;v*=R(8,20);g*=3;log('Videon For You sayfasında patladı! 🚀','gold')}
- addF(g,'tt');appS().tt.mine.unshift({id:S.nid++,k:kk,t:T.n,song:T.song&&last?last.t:'',q:S.qt,v,l:Math.round(v*RF(.06,.14)),boom});XV.t='me';xDraw()};
+ addF(g,'tt');const vid=vidInit({id:S.nid++,k:kk,t:T.n,song:T.song&&last?last.t:'',q:S.qt,v,boom});vid.l=Math.round(vid.v*RF(.06,.14));appS().tt.mine.unshift(vid);XV.t='me';xDraw()};
 function ttCard(p,own){const lk=own?S.look:smLk(p.key);const n=own?smMyH():smName(p.key);const sc=p.sc||p.k||'dans';
  return `<div class="lzv"><div class="lzbg">${PIC(sc,[lk],[own?S.age:26],'tall')}</div><div class="lzr"><div class="lzav">${smAvatar(own?'me':p.key,46)}</div><div>${smIc.heartF}<small>${vNum(p.l||Math.round(p.v*.09))}</small></div><div>${smIc.cm}<small>${vNum(Math.round((p.l||p.v*.09)*.04))}</small></div><div><svg viewBox="0 0 24 24"><path d="M14 4l7 7-7 7v-4c-6 0-9 2-11 6 1-7 4-11 11-12z" fill="#fff"/></svg><small>${vNum(Math.round((p.l||p.v*.09)*.02))}</small></div><div class="lzdisc"></div></div>
  <div class="lzb"><b>@${esc(n)}</b>${p.boom?' <span class="lzfy">🚀 FYP</span>':''}<div>${esc(p.t)}</div><div class="lzsnd">♫ ${esc(p.song||p.snd||'orijinal ses')} · ${vNum(p.v)} izlenme</div></div></div>`}
@@ -5250,11 +5257,11 @@ ACT.ytMake=kk=>{const T=YTK.find(x=>x.k===kk);if(!T)return;if(T.c&&!T.c()){toast
  else if(kk==='canli'){last.pot*=1.06;add('happy',2);log(`TubeX'e "${last.t}" canlı performansını yükledin. +${num(g)} abone`,'good')}
  else if(kk==='soru'){add('happy',3);log(`TubeX'te hayranlarının sorularını cevapladın. +${num(g)} abone`)}
  else log(`TubeX kanalına vlog yükledin. +${num(g)} abone`);
- addF(g,'yt');appS().yt.mine.unshift({id:S.nid++,k:kk,t:kk==='lyric'||kk==='canli'?`${S.first} - ${last.t} (${kk==='lyric'?'Lyric Video':'Canlı Performans'})`:pick({vlog:['Bir günüm benimle 🎥','Turne günlüğü','Yeni evimi gezdiriyorum'],kamera:['Klip kamera arkası 🎬','Klip setinde bir gün'],soru:['Sorularınızı cevapladım!','Hiç anlatmadığım şeyler…']}[kk]),q:S.qt,v,dur:`${R(3,18)}:${String(R(0,59)).padStart(2,'0')}`});XV.t='me';xDraw()};
+ addF(g,'yt');const vid=vidInit({id:S.nid++,k:kk,t:kk==='lyric'||kk==='canli'?`${S.first} - ${last.t} (${kk==='lyric'?'Lyric Video':'Canlı Performans'})`:pick({vlog:['Bir günüm benimle 🎥','Turne günlüğü','Yeni evimi gezdiriyorum'],kamera:['Klip kamera arkası 🎬','Klip setinde bir gün'],soru:['Sorularınızı cevapladım!','Hiç anlatmadığım şeyler…']}[kk]),q:S.qt,v,dur:`${R(3,18)}:${String(R(0,59)).padStart(2,'0')}`});appS().yt.mine.unshift(vid);const ne=ytEarn([[vid,vid.v]]);if(ne)log(`TubeX videon ilk günlerde ${vNum(vid.v)} izlendi · reklam geliri ${fmtS(ne)}`,'good');XV.t='me';xDraw()};
 function ytTube(s){const l=s.hy&&s.hy.length?s.hy.reduce((a,h)=>a+((h.pl&&h.pl.tube)||0),0):0;return l}
 function ytThumb(sc,title,dur,lk,age){return `<div class="ytth">${PIC(sc,[lk],[age],'wide')}<div class="ytttl">${esc(title)}</div><span class="ytdur">${dur}</span></div>`}
 function ytRow(p,own){const lk=own?S.look:smLk(p.key);const ch_=own?(S.first+' '+(S.last||'')):(smNpc(p.key)||{}).n;
- return `<div class="ytc">${ytThumb(p.sc||p.k,p.t,p.dur||'3:30',lk,own?S.age:26)}<div class="ytm">${smAvatar(own?'me':p.key,36)}<div><b>${esc(p.t)}</b><small>${esc(ch_)}${(own?S.fame>=40:smVer(p.key))?' ✔':''} · ${vNum(p.v)} görüntüleme · ${smAgo(p.q)}</small></div></div></div>`}
+ return `<div class="ytc">${ytThumb(p.sc||p.k,p.t,p.dur||'3:30',lk,own?S.age:26)}<div class="ytm">${smAvatar(own?'me':p.key,36)}<div><b>${esc(p.t)}</b><small>${esc(ch_)}${(own?S.fame>=40:smVer(p.key))?' ✔':''} · ${vNum(p.v)} görüntüleme · ${smAgo(p.q)}${own&&p.e?` · <span style="color:#7fd17f">${fmtS(p.e)} kazandı</span>`:''}</small></div></div></div>`}
 function ytView(){const A=appS().yt,t=XV.t;let body='';
  const mvs=released().filter(x=>x.clip).sort((a,b)=>(b.ra||0)-(a.ra||0)).map(s=>({k:'konser',sc:'konser',t:`${S.first} - ${s.t} (Official Video)`,v:Math.max(ytTube(s),R(1e3,5e3)),q:S.qt-Math.max(0,(S.age-(s.ra||S.age))*4),dur:`${R(2,4)}:${String(R(0,59)).padStart(2,'0')}`}));
  if(t==='home'){const items=[...mvs.slice(0,2).map(p=>[p,1]),...A.mine.slice(0,3).map(p=>[p,1]),...A.feed.slice(0,10).map(p=>[p,0])];
@@ -5262,7 +5269,8 @@ function ytView(){const A=appS().yt,t=XV.t;let body='';
  if(t==='new')body=`<div class="xnote">Bu çeyrek <b>${appLeft('yt')}/4</b> yükleme hakkın var.</div>`+YTK.map(T=>`<button class="xopt" ${appLeft('yt')?'':'disabled'} onclick="ACT.ytMake('${T.k}')"><span>${T.ic}</span><div><b>${T.n}</b><small>${T.d}</small></div></button>`).join('');
  if(t==='ad')body=adBox('yt');
  if(t==='me'){const all=[...mvs.map(p=>[p,1]),...A.mine.map(p=>[p,1])];const tv=all.reduce((s,[p])=>s+(p.v||0),0);
-  body=`<div class="ytban">${SCN('konser')}</div><div class="ytch">${smAvatar('me',72)}<div><b>${esc(S.first+' '+(S.last||''))}${S.fame>=40?' ✔':''}</b><small>@${esc(smMyH())} · ${num(fol('yt'))} abone · ${all.length} video</small><small>Toplam ${vNum(tv)} görüntüleme</small></div></div><div class="ytchips"><span class="on">Videolar</span><span>Shorts</span><span>Canlı</span></div>`+(all.length?all.map(([p,o])=>ytRow(p,o)).join(''):'<div class="smempty">Henüz videon yok.</div>')}
+  body=`<div class="ytban">${SCN('konser')}</div><div class="ytch">${smAvatar('me',72)}<div><b>${esc(S.first+' '+(S.last||''))}${S.fame>=40?' ✔':''}</b><small>@${esc(smMyH())} · ${num(fol('yt'))} abone · ${all.length} video</small><small>Toplam ${vNum(tv)} görüntüleme</small></div></div>
+  <div class="ytern">${ytPartner()?`<div><span>💰 Bu çeyrek</span><b>${fmtS(A.eq||0)}</b></div><div><span>Toplam kanal geliri</span><b>${fmtS(A.et||0)}</b></div>`:`<div style="flex:1"><span>Para kazanma kapalı</span><b style="font-size:13px">1.000 aboneye ulaşınca videoların reklam geliri getirir</b></div>`}</div><div class="ytchips"><span class="on">Videolar</span><span>Shorts</span><span>Canlı</span></div>`+(all.length?all.map(([p,o])=>ytRow(p,o)).join(''):'<div class="smempty">Henüz videon yok.</div>')}
  const logo=`<div class="ytlogo"><svg viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="4" fill="#ff0033"/><path d="M10 9l5 3-5 3z" fill="#fff"/></svg>TubeX</div>`;
  return `<div class="xhd"><button class="smib" onclick="ACT.xClose()">${smIc.back}</button>${t==='home'?logo:`<div class="xtt">${t==='new'?'Video yükle':t==='ad'?'TubeX Reklam':'Kanalın'}</div>`}<span style="width:40px"></span></div><div class="xbody">${body}</div>`+xNav([['home','🏠','Ana sayfa'],['new','➕','Yükle'],['ad','📣','Reklam'],['me','📺','Kanalın']])}
 
@@ -5311,7 +5319,7 @@ function xView(){const A=appS().x,t=XV.t;let body='';
 .ytchips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px}.ytchips span{background:#272727;border-radius:8px;padding:6px 12px;font-size:13.5px;white-space:nowrap}.ytchips .on{background:#f1f1f1;color:#0f0f0f}
 .ytc{margin-bottom:18px}.ytth{position:relative;aspect-ratio:16/9;overflow:hidden}.ytttl{position:absolute;left:4%;top:8%;width:55%;font-weight:900;font-size:19px;line-height:1.1;text-transform:uppercase;color:#fff;text-shadow:2px 2px 0 #000,0 0 10px #000;z-index:2}.ytdur{position:absolute;right:8px;bottom:8px;background:#000c;border-radius:4px;padding:1px 5px;font-size:12px;font-weight:600;z-index:2}
 .ytm{display:flex;gap:12px;padding:10px 12px}.ytm b{display:block;font-size:14.5px;font-weight:600;line-height:1.3}.ytm small{display:block;color:#aaa;font-size:12.5px;margin-top:3px}
-.ytban{height:110px;overflow:hidden;position:relative}.ytban .scn{width:100%;height:100%}.ytch{display:flex;gap:14px;align-items:center;padding:14px}.ytch b{display:block;font-size:20px}.ytch small{display:block;color:#aaa;font-size:13px;margin-top:2px}
+.ytern{display:flex;gap:8px;margin:0 12px 6px}.ytern div{flex:1;background:#1b1b1b;border-radius:12px;padding:10px 12px}.ytern span{display:block;font-size:12px;color:#aaa}.ytern b{font-size:17px}.ytban{height:110px;overflow:hidden;position:relative}.ytban .scn{width:100%;height:100%}.ytch{display:flex;gap:14px;align-items:center;padding:14px}.ytch b{display:block;font-size:20px}.ytch small{display:block;color:#aaa;font-size:13px;margin-top:2px}
 /* Chirp */
 .chtabs{display:flex;border-bottom:1px solid #2f3336}.chtabs span{flex:1;text-align:center;padding:12px;color:#71767b;font-weight:600}.chtabs .on{color:#e7e9ea;box-shadow:inset 0 -4px 0 #1d9bf0}
 .chcomp{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid #2f3336;padding:12px 14px;color:#71767b;font-size:17px;text-align:left}
