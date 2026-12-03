@@ -257,7 +257,7 @@ window.addEventListener('error',e=>show((e.message||'')+' @'+(e.lineno||'')+':'+
 </script>
 <script>
 try{if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const APPV='2026.12.03-130140';
+const APPV='2026.12.03-221319';
 (function(){try{if(!/github\.io$/.test(location.hostname))return;const chk=()=>fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV&&!sessionStorage.getItem('upd'+m[1])){sessionStorage.setItem('upd'+m[1],'1');location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}).catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}catch(e){}})();
 /* ============ Yardımcılar ============ */
 const $=id=>document.getElementById(id);
@@ -1050,7 +1050,7 @@ function shKariyer(){let h='';
  if(SUB&&SUB.t==='concert')return S.cp?shConcert():(SUB=null,shKariyer());
  if(SUB&&SUB.t==='lab')return shLab();
  if(SUB&&SUB.t==='art')return shArt(SUB.id);
- if(SUB&&SUB.t==='soc')return shSoc();
+ if(SUB&&SUB.t==='soc'){setTimeout(()=>{closeSheet();ACT.phone()},0);return ''}
  if(S.age<6)return note('Henüz çok küçüksün. Önce büyümen lazım!');
  h+=tbar();
  if(S.age<14||!S.genre){
@@ -1074,7 +1074,7 @@ function shKariyer(){let h='';
  h+=sec('Gelişim');
  h+=row('ACT.practice()','🎧','Prova','Yetenek ↑','1 hak')+row('ACT.coach()','🎙','Vokal koçu','₺40 B · yetenek ↑↑','1 hak');
  if(S.age>=17&&S.age<=26&&!S.grad)h+=row('ACT.kons()','🏛',S.kons?`Konservatuvar (${4-S.kons+1}. yıl)`:'Konservatuvar sınavı',S.kons?'Her yıl 4 ay ders · yetenek ↑↑↑':'Kazanırsan 4 yıl eğitim',S.kons?'Öğrenci':'1 hak',!!S.kons);
- h+=sec('Sosyal medya')+row("ACT.smOpen()",'📸','Picstar',`${num(fol('ig'))} takipçi${(typeof smUnread==='function'&&smUnread())?` · <b style="color:#ff3040">${smUnread()} yeni mesaj</b>`:' · akış, mesajlar, profil'}`,'›')+row("sheet('kariyer',{t:'soc',title:'Sosyal medya'})",'📱','Diğer hesapların',`Loopz ${num(fol('tt'))} · TubeX ${num(fol('yt'))} · Chirp ${num(fol('x'))}`,'›');
+ h+=sec('Sosyal medya')+row("ACT.phone()",'📱','Telefonun',`Picstar ${num(fol('ig'))} · Loopz ${num(fol('tt'))} · TubeX ${num(fol('yt'))} · Chirp ${num(fol('x'))}${(typeof smUnread==='function'&&smUnread())?` · <b style="color:#ff3040">${smUnread()} yeni mesaj</b>`:''}`,'›');
  h+=sec('Anlaşmalar');
  if(S.contract)h+=contractCard();
  else h+=note('Bağımsız sanatçısın: dağıtımcı dijital gelirinin %15\'ini alır. Şöhretin 15\'i geçip şarkı yayınladığında plak şirketleri kapını çalar.');
@@ -4889,9 +4889,9 @@ ACT.smPost=(k,ci)=>{const m=smS();S.smc=S.smc||{};if((S.smc.ig||0)>=4){toast('Bu
  SMV={t:'post',id:post.id};smDraw()};
 
 /* ---------- Akışa NPC gönderileri ---------- */
-const SMNP={kombin:['Yeni sezon 🖤','Bugünün havası','Stil bir tavırdır'],studyo:['Stüdyodayız… 👀','Yeni şarkı yolda 🎧','Kayıt günü'],konser:['{city} teşekkürler! 🙏','Dün gece unutulmazdı','Sahne özlemi'],tatil:['Kafa izni 🌴','Deniz, kum, güneş','Biraz uzaklaştım'],single:['Yeni single bu gece 00:00\'da 🎧','Çıktı! Linki profilde 🔥','Yeni klip yayında 🎬'],spor:['Antrenman bitti 💪','Disiplin her şeydir'],is:['Yeni proje, yeni heyecan','Toplantıdan toplantıya'],aile:['Pazar kahvaltısı 🍳','Aile her şeydir ❤️']};
+const SMNP={sevgili:['Biz 💕','En güzel anlar seninle','Pazar keyfi ☕'],selfie:['Günaydın ☀️','Bugün böyle'],kombin:['Yeni sezon 🖤','Bugünün havası','Stil bir tavırdır'],studyo:['Stüdyodayız… 👀','Yeni şarkı yolda 🎧','Kayıt günü'],konser:['{city} teşekkürler! 🙏','Dün gece unutulmazdı','Sahne özlemi'],tatil:['Kafa izni 🌴','Deniz, kum, güneş','Biraz uzaklaştım'],single:['Yeni single bu gece 00:00\'da 🎧','Çıktı! Linki profilde 🔥','Yeni klip yayında 🎬'],spor:['Antrenman bitti 💪','Disiplin her şeydir'],is:['Yeni proje, yeni heyecan','Toplantıdan toplantıya'],aile:['Pazar kahvaltısı 🍳','Aile her şeydir ❤️']};
 function smNpcPost(key){const n=smNpc(key);if(!n)return;let k='kombin';const f=key.startsWith('f:')?S.friends.find(x=>'f:'+x.id===key):null;
- if(key.startsWith('r:')||(f&&f.type==='sanatci'))k=pick(['single','studyo','konser','kombin']);else if(f&&['sporcu','futbolcu'].includes(f.type))k=pick(['spor','kombin','tatil']);else if(f&&['isinsani','avukat','doktor'].includes(f.type))k=pick(['is','tatil','kombin']);else if(key.startsWith('fam:'))k='aile';else k=pick(['kombin','tatil','kombin']);
+ if(key.startsWith('r:')||(f&&f.type==='sanatci'))k=pick(['single','studyo','konser','kombin']);else if(f&&['sporcu','futbolcu'].includes(f.type))k=pick(['spor','kombin','tatil']);else if(f&&['isinsani','avukat','doktor'].includes(f.type))k=pick(['is','tatil','kombin']);else if(key.startsWith('fam:'))k='aile';else if(key.startsWith('p:'))k=pick(['sevgili','kombin','tatil','sevgili']);else k=pick(['kombin','tatil','kombin','selfie']);
  const fame=key.startsWith('r:')?R(40,90):f?(f.fame||R(1,15)):R(1,8);const likes=Math.round((fame>20?1500*Math.pow(fame/10,2.2):R(30,900))*RF(.6,1.5));
  const m=smS();m.feed.unshift({id:S.nid++,key,k,cap:smFill(pick(SMNP[k])),likes,q:S.qt,cm:[]});if(m.feed.length>40)m.feed.length=40;m.st[key]=S.qt}
 
@@ -5016,6 +5016,7 @@ ACT.smReply=(i,j)=>{const m=smS(),th=m.dm[i];if(!th||!th.pend)return;const T=SMT
  const c=smCtx(th);th.msgs.push({me:1,t:smFill(C[0],c)});th.pend=null;th.u=0;let res='';try{res=C[1](c)||''}catch(e){res=''}
  if(C[2])th.msgs.push({me:0,t:smFill(pick(C[2]),c)});if(res)th.msgs.push({sys:1,t:res});calcFame();save();smDraw();
  setTimeout(()=>{const b=document.querySelector('.smthr');if(b)b.scrollTop=b.scrollHeight},20)};
+ACT.smDbl=(id,el)=>{const m=smS();if(!m.liked[id])ACT.smLike(id);const i=el&&el.querySelector('.smpop');if(i){i.classList.remove('go');void i.offsetWidth;i.classList.add('go')}};
 ACT.smLike=id=>{const m=smS(),p=m.feed.find(x=>x.id===id);if(!p||p.mine)return;if(m.liked[id]){delete m.liked[id];p.likes--}else{m.liked[id]=1;p.likes++;if(p.key.startsWith('f:')){const f=S.friends.find(x=>'f:'+x.id===p.key);if(f&&!p.lk){f.yak=clamp(f.yak+1);p.lk=1}}}smDraw()};
 
 /* ---------- Çeyrek sonu: akış + hikayeler + mesajlar ---------- */
@@ -5032,36 +5033,44 @@ const smNtUnread=()=>{const m=S&&S.sm;if(!m)return 0;return m.nt.filter(x=>x.u).
 /* ---------- Ekran ---------- */
 let SMV={t:'home'};
 ACT.smOpen=(t)=>{smS();if(S.age<12){toast('Sosyal medya hesabı açmak için en az 12 yaşında olmalısın.');return}SMV={t:t||'home'};let d=$('smapp');if(!d){d=document.createElement('div');d.id='smapp';document.body.appendChild(d)}d.classList.add('on');smDraw()};
-ACT.smClose=()=>{const d=$('smapp');if(d)d.classList.remove('on');save();render();if(typeof SHEET!=='undefined'&&SHEET)drawSheet()};
+ACT.smClose=()=>{const d=$('smapp');if(d){d.classList.remove('on');d.innerHTML=''}save();if(typeof ACT.phone==='function')ACT.phone();else{render()}};
 ACT.smGo=(t,id)=>{SMV={t,id};if(t==='nt'){}smDraw();const b=document.querySelector('.smbody');if(b&&t!=='thread')b.scrollTop=0};
-const smIc={home:'<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>',add:'<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke-width="2"/></svg>',dm:'<svg viewBox="0 0 24 24"><path d="M21.5 3 2.5 10.2l7.3 2.5L18 6.5l-6 7.3 2.5 7.2z" fill="none" stroke-width="1.9" stroke-linejoin="round"/></svg>',heart:'<svg viewBox="0 0 24 24"><path d="M12 20.5s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9.5c0 6-8 11-8 11z" fill="none" stroke-width="1.9"/></svg>',heartF:'<svg viewBox="0 0 24 24"><path d="M12 20.5s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9.5c0 6-8 11-8 11z" fill="#ff3040" stroke="#ff3040" stroke-width="1.9"/></svg>',cm:'<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3.2-6.4A8 8 0 0 1 20 12zM20 12l1 7-5.5-2.3" fill="none" stroke-width="1.9" stroke-linejoin="round"/></svg>',me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4" fill="none" stroke-width="1.9"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke-width="1.9"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke-width="2.2"/></svg>',x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke-width="2.2"/></svg>'};
+const smIc={home:'<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>',add:'<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke-width="2"/></svg>',dm:'<svg viewBox="0 0 24 24"><path d="M21.5 3 2.5 10.2l7.3 2.5L18 6.5l-6 7.3 2.5 7.2z" fill="none" stroke-width="1.9" stroke-linejoin="round"/></svg>',heart:'<svg viewBox="0 0 24 24"><path d="M12 20.5s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9.5c0 6-8 11-8 11z" fill="none" stroke-width="1.9"/></svg>',heartF:'<svg viewBox="0 0 24 24"><path d="M12 20.5s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9.5c0 6-8 11-8 11z" fill="#ff3040" stroke="#ff3040" stroke-width="1.9"/></svg>',cm:'<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3.2-6.4A8 8 0 0 1 20 12zM20 12l1 7-5.5-2.3" fill="none" stroke-width="1.9" stroke-linejoin="round"/></svg>',save:'<svg viewBox="0 0 24 24"><path d="M6 3.5h12V21l-6-4.5L6 21z" fill="none" stroke-width="1.9" stroke-linejoin="round"/></svg>',search:'<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke-width="2.2"/></svg>',me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4" fill="none" stroke-width="1.9"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke-width="1.9"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke-width="2.2"/></svg>',x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke-width="2.2"/></svg>'};
 const smTick2=k=>smVer(k)?'<span class="smtick">✔</span>':'';
 const smAgo=q=>{const d=(S.qt||0)-(q||0);return d<=0?'bu çeyrek':d<4?d+' çeyrek önce':Math.floor(d/4)+' yıl önce'};
 function smHead(title,back){return `<div class="smhd">${back?`<button class="smib" onclick="ACT.smGo('${back}')">${smIc.back}</button>`:`<button class="smib" onclick="ACT.smClose()">${smIc.x}</button>`}<div class="smtt ${back?'':'logo'}">${title}</div>${back?'<span style="width:40px"></span>':`<div style="display:flex;gap:4px"><button class="smib" onclick="ACT.smGo('nt')">${smIc.heart}${smNtUnread()?'<i class="smdot"></i>':''}</button><button class="smib" onclick="ACT.smGo('dm')">${smIc.dm}${smUnread()?`<i class="smbadge">${smUnread()}</i>`:''}</button></div>`}</div>`}
 function smNav(){const t=SMV.t,b=(k,ic,x)=>`<button class="${t===k?'on':''}" onclick="ACT.smGo('${k}')">${ic}${x||''}</button>`;
- return `<div class="smnav">${b('home',smIc.home)}${b('new',smIc.add)}${b('dm',smIc.dm,smUnread()?'<i class="smdot"></i>':'')}${b('me',smAvatar('me',26))}</div>`}
+ return `<div class="smnav">${b('home',smIc.home)}${b('ex',smIc.search)}${b('new',smIc.add)}${b('dm',smIc.dm,smUnread()?'<i class="smdot"></i>':'')}${b('me',smAvatar('me',26))}</div>`}
+function smEx(){const m=smS();const items=m.feed.filter(p=>!p.mine);let h=`<div class="smsrch">${smIc.search}<span>Ara</span></div><div class="smgrid ex">`;
+ items.forEach((p,i)=>{h+=`<button class="${i%7===2?'big':''}" onclick="ACT.smGo('post',${p.id})">${smPicFor(p)}</button>`});if(!items.length)h+='<div class="smempty" style="grid-column:1/-1">Keşfet boş. Çeyrek geçtikçe dolacak.</div>';
+ return `<div class="smbody">${h}</div></div>`+smNav()}
 function smStories(){const m=smS();const ks=Object.keys(m.st).filter(k=>smNpc(k)&&(S.qt-m.st[k])<=1).sort((a,b)=>m.st[b]-m.st[a]).slice(0,12);
  const left=4-(S.smc&&S.smc.ig||0);
- let h=`<div class="smst"><button class="smsti" onclick="ACT.smStoryMe()">${smAvatar('me',62,'')}<i class="smplus">+</i><span>Hikayen</span></button>`;
+ let h=`<div class="smst"><button class="smsti" onclick="ACT.smStoryMe()">${smAvatar('me',62,m.myst===S.qt?'ring':'')}${m.myst===S.qt?'':'<i class="smplus">+</i>'}<span>Hikayen</span></button>`;
  ks.forEach(k=>{h+=`<button class="smsti" onclick="ACT.smStory('${k}')">${smAvatar(k,62,(m.seen||{})[k]===m.st[k]?'seen':'ring')}<span>${esc(smName(k))}</span></button>`});return h+'</div>'}
 const SMSTX={def:['Stüdyo gecesi 🎧','Bugün çok güzeldi ☀️','Yolculuk ✈️','Kahve molası ☕','Antrenman 💪','Yeni bir şey geliyor 👀','Konser provası 🎤','Pazar keyfi 🛋'],};
 ACT.smStory=k=>{const m=smS();m.seen=m.seen||{};m.seen[k]=m.st[k];const n=smNpc(k);
  $('smapp').insertAdjacentHTML('beforeend',`<div class="smstory" onclick="this.remove();smDraw()"><div class="smsbar"><i></i></div><div class="smshd">${smAvatar(k,32)}<b>${esc(smName(k))}</b>${smTick2(k)}<span>${smAgo(m.st[k])}</span></div><div class="smsimg">${AV(smLk(k),n.age)}</div><div class="smstxt">${smFill(pick(SMSTX.def))}</div><div class="smsrep">Mesaj gönder…</div></div>`)};
-ACT.smStoryMe=()=>{if((S.smc&&S.smc.ig||0)>=4){toast('Bu çeyrekte Picstar\'da yeterince paylaştın.');return}ACT.soc('ig','story');ACT.smOpen('home')};
-function smPostCard(p){const own=p.key==='me';const lk=own?(smS().posts.find(x=>x.id===p.id)||{}).look||S.look:smLk(p.key);const age=own?S.age:(smNpc(p.key)||{}).age||26;const liked=own||smS().liked[p.id];
- return `<div class="smpost"><div class="smph">${smAvatar(p.key,34)}<b>${esc(smName(p.key))}</b>${smTick2(p.key)}<span class="smdim">· ${smAgo(p.q)}</span></div>
- <div class="smimg k-${p.k}">${lk?AV(lk,age):''}${p.viral?'<i class="smviral">🚀 Keşfette</i>':''}</div>
- <div class="smact"><button onclick="ACT.smLike(${p.id})">${liked?smIc.heartF:smIc.heart}</button><button onclick="ACT.smGo('post',${p.id})">${smIc.cm}</button></div>
+ACT.smStoryMe=()=>{S.smc=S.smc||{};if((S.smc.ig||0)>=4){toast('Bu çeyrekte Picstar\'da yeterince paylaştın.');return}S.smc.ig=(S.smc.ig||0)+1;const g=Math.round(20+S.fol*RF(.0015,.004));add('happy',1);addF(g,'ig');log(`Picstar'da kulis hikayesi paylaştın. +${num(g)} takipçi`);smS().myst=S.qt;toast(`Hikayen paylaşıldı · +${num(g)} takipçi`);smDraw()};
+function smPicFor(p){const own=p.key==='me';const mp=own?smS().posts.find(x=>x.id===p.id):null;const lk=own?(mp&&mp.look)||S.look:smLk(p.key);const age=own?(mp?mp.age:S.age):(smNpc(p.key)||{}).age||26;
+ let looks=[lk],ages=[age];if(p.k==='sevgili'){if(own&&mp&&mp.pk&&smNpc(mp.pk)){looks=[lk,smLk(mp.pk)];ages=[age,smNpc(mp.pk).age]}else if(!own&&p.key.startsWith('p:')){looks=[S.look,lk];ages=[S.age,age]}}
+ return PIC(p.k,looks,ages,p.k==='selfie'?'selfie':'')}
+function smPostCard(p){const own=p.key==='me';const liked=own||smS().liked[p.id];
+ return `<div class="smpost"><div class="smph">${smAvatar(p.key,34,p.key!=='me'&&smS().st[p.key]===S.qt?'ring sm':'')}<div style="flex:1;min-width:0"><b>${esc(smName(p.key))}</b>${smTick2(p.key)} <span class="smdim">· ${smAgo(p.q)}</span>${p.k==='konser'||p.k==='tatil'?`<div class="smloc">${p.k==='tatil'?'Bodrum':esc(smCity())}</div>`:''}</div><span class="smdots">•••</span></div>
+ <div class="smimg k-${p.k}" ondblclick="ACT.smDbl(${p.id},this)">${smPicFor(p)}${p.viral?'<i class="smviral">🚀 Keşfette</i>':''}<i class="smpop">${smIc.heartF}</i></div>
+ <div class="smact"><button onclick="ACT.smLike(${p.id})">${liked?smIc.heartF:smIc.heart}</button><button onclick="ACT.smGo('post',${p.id})">${smIc.cm}</button><button>${smIc.dm}</button><span style="flex:1"></span><button>${smIc.save}</button></div>
  <div class="smtx"><b>${num(p.likes)} beğenme</b></div><div class="smtx"><b>${esc(smName(p.key))}</b> ${esc(p.cap)}</div>${p.cm&&p.cm.length?`<button class="smtx smdim" onclick="ACT.smGo('post',${p.id})">${p.cm.length} yorumun tümünü gör</button>`:''}</div>`}
 function smHome(){const m=smS();let h=smStories();if(!m.feed.length)h+=`<div class="smempty">Akış boş. İlk gönderini paylaş ya da arkadaş edin; çeyrek geçtikçe arkadaşlarının ve rakiplerinin gönderileri burada akar.</div>`;
  m.feed.slice(0,20).forEach(p=>h+=smPostCard(p));return smHead(APPN.ig)+`<div class="smbody">${h}</div>`+smNav()}
-function smNew(){const left=4-(S.smc&&S.smc.ig||0);let h=`<div class="smnote">Bu çeyrek <b>${Math.max(0,left)}/4</b> paylaşım hakkın var. Fotoğraf, şu anki kombininle çekilir.</div><div class="smprev">${AV(S.look,Math.max(S.age,1))}</div>`;
+function smNew(){const left=4-(S.smc&&S.smc.ig||0);let h=`<div class="smnote">Bu çeyrek <b>${Math.max(0,left)}/4</b> paylaşım hakkın var. Fotoğraf, şu anki kombininle çekilir.</div><div class="smprev">${PIC('kombin',[S.look],[Math.max(S.age,1)])}</div>`;
  SMPT.filter(T=>T.c()).forEach(T=>{h+=`<div class="smcard"><div class="smct">${T.ic} ${T.n}</div>`+T.cap.map((c,i)=>`<button class="smcap" ${left<=0?'disabled':''} onclick="ACT.smPost('${T.k}',${i})">${esc(smFill(c))}</button>`).join('')+`</div>`});
  return smHead('Yeni gönderi','home')+`<div class="smbody">${h}</div>`+smNav()}
 function smMe(){const m=smS();const posts=m.posts;let h=`<div class="smprof">${smAvatar('me',86)}<div class="smstats"><div><b>${posts.length}</b><span>gönderi</span></div><div><b>${num(fol('ig'))}</b><span>takipçi</span></div><div><b>${S.friends.length+R(0,0)+ (S.fame>=20?Math.round(S.fame*3):12)}</b><span>takip</span></div></div></div>
  <div class="smbio"><b>${esc((S.first||'')+' '+(S.last||''))}</b>${smTick2('me')}<div class="smdim">${S.genre&&GENRES[S.genre]?GENRES[S.genre].n+' sanatçısı':'Hayalperest'} · ${esc(smCity())}</div>${smLastSong()?`<div>🎧 Yeni: "${esc(smLastSong().t)}"</div>`:''}</div>
- <div class="smrow"><button class="smbtn" onclick="ACT.smGo('new')">Gönderi paylaş</button><button class="smbtn" onclick="ACT.smClose();sheet('kariyer',{t:'soc',title:'Sosyal medya'})">${APPN.tt} · ${APPN.yt} · ${APPN.x}</button></div><div class="smgrid">`;
- posts.forEach(p=>{h+=`<button onclick="ACT.smGo('post',${p.id})">${AV(p.look,p.age)}</button>`});if(!posts.length)h+=`<div class="smempty" style="grid-column:1/-1">Henüz gönderin yok.</div>`;
+ <div class="smrow"><button class="smbtn" onclick="ACT.smGo('new')">Gönderi paylaş</button><button class="smbtn" onclick="ACT.smClose()">Diğer uygulamalar</button></div>
+ <div class="smhl">${[['🎤','Turne','konser'],['🎙','Stüdyo','studyo'],['🌴','Tatil','tatil'],['❤️','Aile','aile']].map(([i,n,k])=>`<div><div class="smhlc">${SCN(k)}<span>${i}</span></div><small>${n}</small></div>`).join('')}</div>
+ <div class="smptabs"><span class="on">▦</span><span>▶︎</span><span>◫</span></div><div class="smgrid">`;
+ posts.forEach(p=>{h+=`<button onclick="ACT.smGo('post',${p.id})">${smPicFor({id:p.id,key:'me',k:p.k})}</button>`});if(!posts.length)h+=`<div class="smempty" style="grid-column:1/-1">Henüz gönderin yok.</div>`;
  return smHead('@'+smMyH(),'home')+`<div class="smbody">${h}</div></div>`+smNav()}
 function smPostV(){const m=smS();const p=m.feed.find(x=>x.id===SMV.id)||(()=>{const q=m.posts.find(x=>x.id===SMV.id);return q?{id:q.id,key:'me',k:q.k,cap:q.cap,likes:q.likes,q:q.q,cm:q.cm,viral:q.viral}:null})();if(!p)return smHome();
  let h=smPostCard(p)+`<div class="smcms">`+(p.cm||[]).map(c=>`<div class="smcm"><div class="smcav" style="background:hsl(${smHash(c.h)%360} 50% 40%)">${c.h[0].toUpperCase()}</div><div><b>${esc(c.h)}</b> ${esc(c.t)}</div></div>`).join('')+(p.cm&&p.cm.length?'':'<div class="smempty">Henüz yorum yok.</div>')+'</div>';
@@ -5081,7 +5090,7 @@ function smNtV(){const m=smS();let h=`<div class="smsec">Bildirimler</div>`;if(!
  m.nt.forEach(n=>{h+=`<div class="smntr ${n.u?'u':''}"><span class="smnti">${n.ic}</span><div>${esc(n.t)} <span class="smdim">${smAgo(n.q)}</span></div></div>`;n.u=0});
  return smHead('Bildirimler','home')+`<div class="smbody">${h}</div>`+smNav()}
 function smDraw(){const d=$('smapp');if(!d||!d.classList.contains('on'))return;const t=SMV.t;
- d.innerHTML=`<div class="smwrap">${t==='new'?smNew():t==='me'?smMe():t==='post'?smPostV():t==='dm'?smDm():t==='thread'?smThread():t==='nt'?smNtV():smHome()}</div>`;
+ d.innerHTML=`<div class="smwrap">${t==='ex'?smEx():t==='new'?smNew():t==='me'?smMe():t==='post'?smPostV():t==='dm'?smDm():t==='thread'?smThread():t==='nt'?smNtV():smHome()}</div>`;
  if(t==='thread'){const b=d.querySelector('.smthr');if(b)b.scrollTop=b.scrollHeight}}
 /* stiller */
 (function(){const css=`#smapp{position:fixed;inset:0;z-index:70;background:#000;display:none;color:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
@@ -5097,17 +5106,17 @@ function smDraw(){const d=$('smapp');if(!d||!d.classList.contains('on'))return;c
 .smst{display:flex;gap:14px;overflow-x:auto;padding:12px 12px 10px;border-bottom:1px solid #1c1c1e}.smsti{position:relative;background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;width:70px;flex:none;padding:4px 0}.smsti span{font-size:11.5px;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .smplus{position:absolute;right:2px;top:46px;width:22px;height:22px;border-radius:50%;background:#fff;color:#000;font:700 18px/21px sans-serif;font-style:normal;border:2px solid #000}
 .smpost{border-bottom:1px solid #121212;padding-bottom:10px}.smph{display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:14px}.smdim{color:#a8a8a8;font-weight:400}
-.smimg{position:relative;aspect-ratio:1/1;overflow:hidden;background:linear-gradient(160deg,#2b2140,#120f1c)}.smimg svg{width:100%;height:100%}
+.smimg{position:relative;aspect-ratio:4/5;overflow:hidden;background:#120f1c}.smpop{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px;opacity:0;pointer-events:none;font-style:normal}.smpop svg{width:96px;height:96px;filter:drop-shadow(0 4px 12px #0008)}.smpop.go{animation:smpp .8s ease-out}@keyframes smpp{0%{opacity:0;transform:scale(.3)}20%{opacity:1;transform:scale(1.15)}60%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}.smloc{font-size:12px;color:#ddd}.smdots{color:#fff;letter-spacing:1px;padding:0 4px}.smav.ring.sm{box-shadow:0 0 0 1.5px #000,0 0 0 3px #d62976}
 .smimg.k-studyo{background:linear-gradient(160deg,#1d2b3a,#0b0f16)}.smimg.k-konser{background:radial-gradient(circle at 50% 0,#c2185b,#2a0a1e 70%)}.smimg.k-tatil{background:linear-gradient(180deg,#4fc3f7,#ffe0b2)}.smimg.k-sevgili{background:linear-gradient(160deg,#5c1a33,#200814)}.smimg.k-sarki,.smimg.k-single{background:linear-gradient(160deg,#1b5e20,#081a0b)}.smimg.k-spor{background:linear-gradient(160deg,#37474f,#101417)}.smimg.k-aile{background:linear-gradient(160deg,#6d4c41,#1f1612)}
 .smviral{position:absolute;left:10px;top:10px;background:#0009;padding:4px 8px;border-radius:8px;font-size:12px;font-style:normal}
 .smact{display:flex;gap:6px;padding:6px 8px 2px}.smact button{background:none;border:0;padding:4px}.smtx{display:block;background:none;border:0;color:#f5f5f5;text-align:left;font-size:14px;padding:2px 12px;line-height:1.35}
 .smtick{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;background:#3897f0;color:#fff;font-size:9px;margin-left:4px;vertical-align:1px}
 .smempty{color:#a8a8a8;text-align:center;padding:40px 24px;font-size:14px;line-height:1.5}.smsec{font-weight:700;font-size:16px;padding:14px 16px 6px}
-.smnote{margin:12px;padding:10px 12px;border-radius:12px;background:#121212;font-size:13.5px;color:#ddd}.smprev{width:58%;margin:4px auto 8px;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#2b2140,#120f1c)}.smprev svg{width:100%;height:100%}
+.smnote{margin:12px;padding:10px 12px;border-radius:12px;background:#121212;font-size:13.5px;color:#ddd}.smprev{width:58%;margin:4px auto 8px;aspect-ratio:4/5;border-radius:16px;overflow:hidden}
 .smcard{margin:10px 12px;background:#121212;border-radius:14px;padding:10px}.smct{font-weight:700;margin:2px 4px 8px}.smcap{display:block;width:100%;text-align:left;background:#1f1f1f;border:0;color:#fff;border-radius:10px;padding:10px 12px;margin:6px 0;font-size:14px}.smcap:disabled{opacity:.35}
 .smprof{display:flex;align-items:center;gap:20px;padding:16px}.smstats{flex:1;display:flex;justify-content:space-around;text-align:center}.smstats b{display:block;font-size:17px}.smstats span{font-size:12.5px;color:#ddd}
 .smbio{padding:0 16px 10px;font-size:14px;line-height:1.45}.smrow{display:flex;gap:8px;padding:4px 16px 12px}.smbtn{flex:1;background:#1f1f1f;border:0;color:#fff;border-radius:9px;padding:9px 6px;font-weight:600;font-size:13px}
-.smgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.smgrid button{aspect-ratio:1/1;border:0;padding:0;overflow:hidden;background:linear-gradient(160deg,#2b2140,#120f1c)}.smgrid svg{width:100%;height:100%}
+.smgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.smgrid button{aspect-ratio:4/5;border:0;padding:0;overflow:hidden;background:#120f1c}.smgrid.ex{grid-auto-flow:dense}.smgrid.ex button{aspect-ratio:1/1}.smgrid.ex button.big{grid-row:span 2;aspect-ratio:auto}.smsrch{display:flex;align-items:center;gap:8px;margin:10px 12px;background:#262626;border-radius:10px;padding:8px 12px;color:#a8a8a8}.smsrch svg{width:18px;height:18px;stroke:#a8a8a8;fill:none}.smhl{display:flex;gap:16px;padding:0 16px 12px}.smhl>div{display:flex;flex-direction:column;align-items:center;gap:4px}.smhlc{position:relative;width:62px;height:62px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #000,0 0 0 3.5px #3a3a3a}.smhlc .scn{width:100%;height:100%}.smhlc span{position:absolute;inset:0;display:grid;place-items:center;font-size:24px}.smhl small{font-size:12px}.smptabs{display:flex;border-top:1px solid #262626}.smptabs span{flex:1;text-align:center;padding:10px;color:#777;font-size:18px}.smptabs .on{color:#fff;box-shadow:inset 0 -1.5px 0 #fff}
 .smcms{padding:6px 12px}.smcm{display:flex;gap:10px;padding:8px 0;font-size:14px;line-height:1.35}.smcav{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:13px}
 .smdmr{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:#fff;text-align:left;padding:8px 16px;position:relative}.smdmt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.smdmt b{font-weight:500;font-size:14.5px}.smdmt span{font-size:13px;color:#a8a8a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.smdmr.u .smdmt b,.smdmr.u .smdmt span{font-weight:700;color:#fff}.smdot2{width:9px;height:9px;border-radius:50%;background:#3897f0;flex:none}
 .smthd{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 0 14px}.smthd b{font-size:16px}
@@ -5119,6 +5128,196 @@ function smDraw(){const d=$('smapp');if(!d||!d.classList.contains('on'))return;c
 .smshd{display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:14px}.smshd span{color:#bbb;font-size:12.5px}.smsimg{flex:1;display:grid;place-items:center;overflow:hidden;background:linear-gradient(180deg,#3a2d52,#0d0a14)}.smsimg svg{height:100%;width:auto;max-width:100%}
 .smstxt{position:absolute;left:0;right:0;bottom:120px;text-align:center;font-size:22px;font-weight:700;text-shadow:0 2px 8px #000}.smsrep{margin:10px 12px calc(env(safe-area-inset-bottom) + 14px);border:1px solid #666;border-radius:22px;padding:11px 16px;color:#bbb;font-size:14px}`;
  const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)})();
+
+/* ============ Sosyal medya uygulamaları: telefon ana ekranı + Loopz (kısa video) + TubeX (video) + Chirp (mikroblog) + şarkı reklamları ============ */
+/* ---- Ortak sahne arka planları (gönderi, video, kapak) ---- */
+function SCN(k){const v='viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" class="scn"';
+ const S_={
+ studyo:`<svg ${v}><defs><radialGradient id="sg1" cx=".75" cy=".25" r=".7"><stop offset="0" stop-color="#ffb74d" stop-opacity=".55"/><stop offset="1" stop-color="#ffb74d" stop-opacity="0"/></radialGradient></defs><rect width="100" height="100" fill="#1b1f2a"/>${[...Array(30)].map((_,i)=>`<rect x="${(i%6)*17+1}" y="${Math.floor(i/6)*13+2}" width="15" height="11" rx="1.5" fill="${i%2?'#232838':'#262c3d'}"/>`).join('')}<rect width="100" height="100" fill="url(#sg1)"/><g stroke="#0d0f14" stroke-width="1.6" fill="none"><path d="M86 100V58"/><path d="M86 58l-8-10"/></g><rect x="73" y="38" width="8" height="13" rx="4" fill="#3a3f4b" transform="rotate(-38 77 44)"/><rect x="0" y="80" width="100" height="20" fill="#11131a"/></svg>`,
+ konser:`<svg ${v}><defs><linearGradient id="kb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="100" height="100" fill="#140818"/><circle cx="50" cy="0" r="70" fill="#c2185b" opacity=".35"/><polygon points="20,0 26,0 45,100 5,100" fill="url(#kb)" opacity=".5"/><polygon points="74,0 80,0 95,100 55,100" fill="url(#kb)" opacity=".5"/><polygon points="48,0 52,0 62,100 38,100" fill="url(#kb)" opacity=".35"/>${[...Array(18)].map((_,i)=>`<circle cx="${i*6+2}" cy="${93+(i%3)*2}" r="${4+(i%3)}" fill="#05030a"/>`).join('')}${[...Array(6)].map((_,i)=>`<rect x="${i*18+6}" y="${78+(i%2)*3}" width="1.4" height="10" fill="#05030a" transform="rotate(${i%2?-12:12} ${i*18+6} 88)"/>`).join('')}</svg>`,
+ tatil:`<svg ${v}><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc3f7"/><stop offset=".6" stop-color="#b3e5fc"/></linearGradient></defs><rect width="100" height="62" fill="url(#tg)"/><circle cx="78" cy="20" r="9" fill="#fff59d"/><rect y="55" width="100" height="18" fill="#0288d1"/><path d="M0 58q12-3 25 0t25 0 25 0 25 0" stroke="#e1f5fe" stroke-width=".8" fill="none"/><rect y="73" width="100" height="27" fill="#ffe0b2"/><path d="M12 100 Q16 70 13 45" stroke="#5d4037" stroke-width="2.4" fill="none"/><g fill="#2e7d32"><path d="M13 45q-14 0-20 8 10-4 20-8z"/><path d="M13 45q12-6 22 0-11-2-22 0z"/><path d="M13 45q-4-12 4-18-1 9-4 18z"/><path d="M13 45q-12-8-16-2 8 0 16 2z"/></g></svg>`,
+ sevgili:`<svg ${v}><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a65"/><stop offset=".55" stop-color="#d81b60"/><stop offset="1" stop-color="#3a0a24"/></linearGradient></defs><rect width="100" height="100" fill="url(#lg)"/><circle cx="50" cy="58" r="16" fill="#ffcc80" opacity=".75"/>${[...Array(10)].map((_,i)=>`<circle cx="${(i*37)%100}" cy="${(i*23)%55+5}" r="${2+(i%3)*1.5}" fill="#fff" opacity=".18"/>`).join('')}</svg>`,
+ kombin:`<svg ${v}><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3949ab"/><stop offset="1" stop-color="#f48fb1"/></linearGradient></defs><rect width="100" height="100" fill="url(#cg)"/><g fill="#1a1b3a" opacity=".85"><rect x="0" y="40" width="16" height="60"/><rect x="15" y="28" width="14" height="72"/><rect x="70" y="34" width="13" height="66"/><rect x="82" y="22" width="18" height="78"/></g>${[...Array(14)].map((_,i)=>`<rect x="${i<7?2+(i%2)*7:72+(i%2)*9}" y="${45+Math.floor(i%7/2)*9}" width="3" height="4" fill="#ffd54f" opacity=".8"/>`).join('')}<rect y="88" width="100" height="12" fill="#121225"/></svg>`,
+ selfie:`<svg ${v}><rect width="100" height="100" fill="#2b2340"/>${[...Array(9)].map((_,i)=>`<circle cx="${(i*29+10)%100}" cy="${(i*41+12)%70}" r="${5+(i%4)*3}" fill="${['#ffb74d','#f48fb1','#81d4fa'][i%3]}" opacity=".22"/>`).join('')}</svg>`,
+ sarki:`<svg ${v}><rect width="100" height="100" fill="#0e1a12"/><circle cx="74" cy="30" r="24" fill="#111"/><circle cx="74" cy="30" r="22" fill="none" stroke="#222" stroke-width="5"/><circle cx="74" cy="30" r="7" fill="#1db954"/><circle cx="74" cy="30" r="1.4" fill="#0e1a12"/><path d="M0 85 Q25 70 50 85 T100 85V100H0z" fill="#1db954" opacity=".25"/></svg>`,
+ spor:`<svg ${v}><rect width="100" height="100" fill="#263238"/><rect y="70" width="100" height="30" fill="#1c2429"/><g stroke="#90a4ae" stroke-width="2.5"><path d="M8 50h30M70 52h24"/></g><g fill="#455a64"><rect x="6" y="42" width="5" height="16" rx="1"/><rect x="35" y="42" width="5" height="16" rx="1"/></g></svg>`,
+ vlog:`<svg ${v}><rect width="100" height="100" fill="#37474f"/><rect x="8" y="12" width="34" height="26" rx="2" fill="#90caf9" opacity=".5"/><rect x="60" y="20" width="30" height="40" fill="#5d4037" opacity=".7"/><rect y="78" width="100" height="22" fill="#4e342e"/></svg>`,
+ sokak:`<svg ${v}><rect width="100" height="100" fill="#212121"/><rect y="72" width="100" height="28" fill="#424242"/><g fill="#616161"><rect x="0" y="20" width="22" height="52"/><rect x="78" y="10" width="22" height="62"/></g><path d="M5 30h12M5 40h12M83 25h12M83 38h12" stroke="#ffeb3b" stroke-width="2" opacity=".6"/><text x="50" y="40" font-size="9" text-anchor="middle" fill="#ff4081" opacity=".7" font-weight="900" transform="rotate(-6 50 40)">TREND</text></svg>`};
+ S_.single=S_.sarki;S_.is=S_.kombin;S_.aile=S_.tatil;S_.kamera=S_.studyo;S_.canli=S_.konser;S_.lyric=S_.sarki;S_.dans=S_.sokak;S_.trend=S_.sokak;S_.komik=S_.vlog;S_.kulis=S_.studyo;S_.duet=S_.sevgili;
+ return S_[k]||S_.selfie}
+/* sahne + avatar(lar) */
+function PIC(k,looks,ages,cls){const av=looks.filter(Boolean).map((l,i)=>`<div class="pa pa${looks.length>1?i+1:0}">${AV(l,ages[i]||25)}</div>`).join('');return `<div class="pic ${cls||''}">${SCN(k)}${av}</div>`}
+const appCss=document.createElement('style');appCss.textContent=`.pic{position:relative;width:100%;height:100%;overflow:hidden}.pic .scn{position:absolute;inset:0;width:100%;height:100%}
+.pic .pa{position:absolute;left:0;right:0;bottom:-2%;display:flex;justify-content:center}.pic .pa svg{width:100%;height:auto}.pic .pa1{right:34%;left:-8%}.pic .pa2{left:34%;right:-8%}.pic .pa1 svg,.pic .pa2 svg{width:100%}
+.pic.selfie .pa0 svg{width:135%;margin-bottom:-28%}.pic.tall .pa0{left:-4%;right:-4%;bottom:4%}.pic.wide .pa0{left:22%;right:22%}`;document.head.appendChild(appCss);
+
+/* ---- Telefon ana ekranı ---- */
+const APPS=[{id:'ig',n:'Picstar',bg:'linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)',ic:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="#fff"/></svg>'},
+ {id:'tt',n:'Loopz',bg:'#000',ic:'<svg viewBox="0 0 24 24"><path d="M12 4c-4.4 0-8 3.6-8 8s3.6 8 8 8 8-3.6 8-8" fill="none" stroke="#25f4ee" stroke-width="2.6" stroke-linecap="round"/><path d="M12 7.5c2.5 0 4.5 2 4.5 4.5S14.5 16.5 12 16.5" fill="none" stroke="#fe2c55" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="12" r="1.6" fill="#fff"/></svg>'},
+ {id:'yt',n:'TubeX',bg:'#fff',ic:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="#ff0033"/><path d="M10 9l5 3-5 3z" fill="#fff"/></svg>'},
+ {id:'x',n:'Chirp',bg:'#1d9bf0',ic:'<svg viewBox="0 0 24 24"><path d="M12 3.5c5 0 9 3.4 9 7.6s-4 7.6-9 7.6c-.9 0-1.8-.1-2.6-.3L5 20.5l1.2-3.6C4.2 15.5 3 13.4 3 11.1 3 6.9 7 3.5 12 3.5z" fill="#fff"/><circle cx="8.3" cy="11.1" r="1.3" fill="#1d9bf0"/><circle cx="12" cy="11.1" r="1.3" fill="#1d9bf0"/><circle cx="15.7" cy="11.1" r="1.3" fill="#1d9bf0"/></svg>'}];
+ACT.phone=()=>{smS();appS();if(S.age<12){toast('Sosyal medya hesabı açmak için en az 12 yaşında olmalısın.');return}let d=$('phapp');if(!d){d=document.createElement('div');d.id='phapp';document.body.appendChild(d)}d.classList.add('on');drawPhone()};
+ACT.phoneClose=()=>{const d=$('phapp');if(d)d.classList.remove('on');save();render();if(typeof SHEET!=='undefined'&&SHEET)drawSheet()};
+function appBadge(id){if(id==='ig')return smUnread()+smNtUnread();const a=S.ap&&S.ap[id];return a?a.nt||0:0}
+function drawPhone(){const d=$('phapp');if(!d||!d.classList.contains('on'))return;
+ const left=k=>Math.max(0,4-((S.smc||{})[k]||0));
+ d.innerHTML=`<div class="phw"><div class="phtop"><button class="smib" onclick="ACT.phoneClose()">${smIc.x}</button><b>Sosyal medya</b><span style="width:40px"></span></div>
+ <div class="phsum"><div><b>${num(S.fol)}</b><span>toplam takipçi</span></div><div><b>${S.fame}</b><span>şöhret</span></div></div>
+ <div class="phgrid">${APPS.map(a=>`<button onclick="ACT.app('${a.id}')"><div class="phic" style="background:${a.bg}">${a.ic}${appBadge(a.id)?`<i class="phb">${appBadge(a.id)}</i>`:''}</div><span>${a.n}</span><small>${num(fol(a.id))}</small><small class="smdim">${left(a.id)}/4 hak</small></button>`).join('')}</div>
+ <div class="phnote">Her uygulamada bu çeyrek 4 paylaşım hakkın var. Şarkılarına <b>TubeX</b>, <b>Loopz</b> ve <b>Chirp</b>'ten reklam verebilirsin.</div></div>`}
+ACT.app=id=>{const d=$('phapp');if(d)d.classList.remove('on');if(id==='ig')return ACT.smOpen();ACT.xOpen(id)};
+(function(){const c=document.createElement('style');c.textContent=`#phapp{position:fixed;inset:0;z-index:69;display:none;background:radial-gradient(circle at 30% 0,#3b2a5c,#0b0912 70%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}#phapp.on{display:block}
+.phw{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 6px) 14px 20px}.phtop{display:flex;justify-content:space-between;align-items:center}.phsum{display:flex;gap:10px;margin:14px 0}.phsum div{flex:1;background:#ffffff12;border-radius:16px;padding:12px;text-align:center}.phsum b{display:block;font-size:20px}.phsum span{font-size:12px;color:#ccc}
+.phgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.phgrid button{background:#ffffff0d;border:0;border-radius:22px;padding:16px 8px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px}.phic{position:relative;width:72px;height:72px;border-radius:18px;display:grid;place-items:center;box-shadow:0 6px 18px #0008}.phic svg{width:44px;height:44px}.phgrid span{font-weight:700;font-size:15px;margin-top:6px}.phgrid small{font-size:12.5px}
+.phb{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#ff3040;font:700 12px/22px sans-serif;font-style:normal;padding:0 5px;border:2px solid #0b0912}.phnote{margin-top:16px;font-size:13px;color:#ccc;line-height:1.5;background:#ffffff0d;border-radius:14px;padding:12px}`;document.head.appendChild(c)})();
+
+/* ---- Ortak durum ---- */
+function appS(){if(!S.ap)S.ap={};['tt','yt','x'].forEach(k=>{if(!S.ap[k])S.ap[k]={mine:[],feed:[],nt:0}});return S.ap}
+const appUse=k=>{S.smc=S.smc||{};if((S.smc[k]||0)>=4){toast('Bu çeyrekte bu uygulamada yeterince paylaştın.');return false}S.smc[k]=(S.smc[k]||0)+1;return true};
+const appLeft=k=>Math.max(0,4-((S.smc||{})[k]||0));
+const songsRel=()=>released().slice().sort((a,b)=>(b.ra||0)-(a.ra||0)||b.id-a.id);
+const vNum=n=>n>=1e9?(n/1e9).toFixed(1).replace('.',',')+' Mr':n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' Mn':n>=1e3?Math.round(n/1e3)+' B':String(Math.round(n));
+function npcKeys(){const ks=[];S.friends.forEach(f=>ks.push('f:'+f.id));if(S.partner)ks.push('p:'+S.partner.id);const n=S.fame>=15?5:2;for(let i=0;i<n;i++)ks.push('r:'+pick(ARTISTS2));return ks.filter(k=>smNpc(k))}
+const npcFame=k=>k.startsWith('r:')?40+smHash(k)%50:k.startsWith('f:')?((S.friends.find(x=>'f:'+x.id===k)||{}).fame||5):8;
+
+/* ---- Şarkı reklamları (TubeX / Loopz / Chirp) ---- */
+const ADT=[{n:'Küçük kampanya',m:1,b:.12,f:.004},{n:'Orta kampanya',m:4,b:.3,f:.012},{n:'Dev kampanya',m:14,b:.65,f:.035}];
+const adCost=i=>Math.round(120000*ADT[i].m*(1+S.fame/30)/1000)*1000;
+ACT.adSong=(k,id,i)=>{const s=S.songs.find(x=>x.id===id),T=ADT[i];if(!s)return;const c=adCost(i);if(!canPay(c)){toast('Kampanya bütçesi '+fmtS(c));return}
+ S.money-=c;s.ads=(s.ads||0)+1;const eff=T.b/(1+(s.ads-1)*.5);s.pot*=1+eff;const g=Math.round(S.fol*T.f*RF(.7,1.3)+R(50,400));addF(g,k);s.adk=k;
+ log(`${APPN[k]} reklamı: "${s.t}" için ${T.n.toLowerCase()} (${fmtS(c)}). Şarkıya ilgi +%${Math.round(eff*100)} · +${num(g)} takipçi`,'good');
+ appS()[k].mine.unshift({id:S.nid++,k:'ad',t:`"${s.t}" · Sponsorlu`,song:s.t,q:S.qt,v:Math.round(g*RF(20,60)),l:Math.round(g*RF(2,5)),ad:1});toast(`Reklam yayında: "${s.t}"`);xDraw()};
+function adBox(k){const ss=songsRel();if(!ss.length)return `<div class="xnote">Reklam vermek için önce bir şarkı yayınlamalısın.</div>`;
+ return `<div class="xcard"><div class="xct">📣 Şarkına reklam ver</div><div class="xnote" style="margin:0 0 8px">Reklam, şarkının dinlenmesini (gelirini) ve bu uygulamadaki takipçini artırır. Aynı şarkıya her yeni kampanyanın etkisi azalır.</div>
+ ${ss.slice(0,4).map(s=>`<div class="xadr"><b>${esc(s.t)}</b>${s.ads?`<span class="smdim"> · ${s.ads} kampanya</span>`:''}<div class="xadb">${ADT.map((T,i)=>`<button onclick="ACT.adSong('${k}',${s.id},${i})">${T.n}<small>${fmtS(adCost(i))}</small></button>`).join('')}</div></div>`).join('')}</div>`}
+
+/* ---- Çeyrek sonu: diğer uygulamaların akışları ---- */
+function xTick(){if(!S.alive||S.age<12)return;const A=appS();const ks=npcKeys();if(!ks.length)return;
+ // Loopz
+ for(let i=0;i<3;i++){const k=pick(ks),f=npcFame(k);A.tt.feed.unshift({id:S.nid++,key:k,t:pick(LZT),snd:pick(songsRel().length&&ch(.35)?[songsRel()[0].t]:ARTSONG),v:Math.round((f>20?2e5*Math.pow(f/10,1.8):R(2e3,9e4))*RF(.5,1.6)),q:S.qt,sc:pick(['dans','komik','tatil','kulis','kombin'])})}
+ // TubeX
+ for(let i=0;i<2;i++){const k=pick(ks.filter(x=>x.startsWith('r:')||x.startsWith('f:'))),f=npcFame(k);if(!k)break;const mv=k.startsWith('r:')&&ch(.6);A.yt.feed.unshift({id:S.nid++,key:k,t:mv?`${smNpc(k).n} - ${pick(ARTSONG)} (Official Video)`:pick(YTT),v:Math.round((f>20?1e5*Math.pow(f/10,2):R(500,4e4))*RF(.5,1.5)),dur:mv?`${R(2,4)}:${String(R(0,59)).padStart(2,'0')}`:`${R(6,24)}:${String(R(0,59)).padStart(2,'0')}`,q:S.qt,sc:mv?pick(['konser','sokak','sevgili']):pick(['vlog','studyo','tatil'])})}
+ // Chirp
+ for(let i=0;i<4;i++){const r=Math.random();let it;if(r<.35){const k=pick(ks);it={key:k,t:smFill(pick(CHT_NPC))}}else if(r<.7&&S.fame>=8){it={h:smFanH(),t:smFill(pick(CHT_FAN))}}else if(S.fame>=20&&ch(.6)){it={h:pick(['muzikgundem','magazinhaber','listeler_tr','sahnetr']),t:smFill(pick(CHT_NEWS)),news:1}}else{it={h:smHatH(),t:smFill(pick(SMC_HAT))}}
+  it.id=S.nid++;it.q=S.qt;it.l=Math.round(R(5,400)*(1+S.fame/8));it.rt=Math.round(it.l*RF(.05,.3));it.rp=Math.round(it.l*RF(.02,.15));A.x.feed.unshift(it)}
+ ['tt','yt','x'].forEach(k=>{if(A[k].feed.length>30)A[k].feed.length=30;if(A[k].mine.length>40)A[k].mine.length=40});
+ /* izlenmeler zamanla artar */
+ ['tt','yt'].forEach(k=>A[k].mine.forEach(p=>{if(!p.ad)p.v=Math.round(p.v*RF(1.02,1.12))}))}
+{const _aq=ageUpQ;ageUpQ=function(){const was=S&&S.alive;_aq.apply(this,arguments);try{if(was&&S.alive&&S.age>=12)xTick()}catch(e){}}}
+const ARTSONG=['Gece Mavisi','Yüksek Sesle','Kalbim Kırık','Sokak Lambası','Hız Limiti','Yalan Dünya','Son Durak','Neon','Altın Çağ','Rüzgâr','Kırmızı Işık','Paramparça'];
+const LZT=['Bu sesle dans etmeyen kalmasın 💃','POV: stüdyoda gece 3','Bunu deneyen var mı? 😂','Yeni challenge başlıyor!','Bir gün böyle 🎧','Sahne arkası 👀'];
+const YTT=['Bir günüm benimle 🎥','Stüdyo turu! Yeni albümü kaydettiğimiz yer','Hayranlarımın sorularını cevapladım','Turne vlog #3','Evime gelin 🏠','Akustik performans 🎸'];
+const CHT_NPC=['Bu gece stüdyodayız, yakında 👀','Dün geceki konser için teşekkürler 🙏','Yeni şarkı bu cuma 🔥','Bazı insanlar şarkı değil gürültü yapıyor…','Sabah kahvesi + yeni beat = ☕🎹','{city} sen bambaşkasın'];
+const CHT_FAN=['{me} yine yapmış "{song}" efsane','"{song}" döngüde, başka bir şey dinlemiyorum','{me} {city} konseri ne zaman??','{me} için kim burada 🙋','Yılın sanatçısı belli: {me}'];
+const CHT_NEWS=['{me} yeni şarkısı "{song}" ile listelere girdi','{me} ve {rival} arasında soğuk rüzgârlar mı esiyor?','Haftanın en çok dinlenenleri açıklandı: {me} de listede','{me} sahneye çıktığı konserde rekor kırdı'];
+
+/* ---- Uygulama ekranları ---- */
+let XV={k:'tt',t:'home'};
+ACT.xOpen=(k,t)=>{appS();XV={k,t:t||'home'};let d=$('xapp');if(!d){d=document.createElement('div');d.id='xapp';document.body.appendChild(d)}d.className='on x-'+k;S.ap[k].nt=0;xDraw()};
+ACT.xClose=()=>{const d=$('xapp');if(d){d.className='';d.innerHTML=''}ACT.phone()};
+ACT.xGo=(t,id)=>{XV.t=t;XV.id=id;xDraw();const b=document.querySelector('#xapp .xbody');if(b)b.scrollTop=0};
+function xDraw(){const d=$('xapp');if(!d||!d.classList.contains('on'))return;const k=XV.k;d.innerHTML=`<div class="xw">${k==='tt'?ttView():k==='yt'?ytView():xView()}</div>`}
+const xHead=(title,extra)=>`<div class="xhd"><button class="smib" onclick="ACT.xClose()">${smIc.back}</button><div class="xtt">${title}</div>${extra||'<span style="width:40px"></span>'}</div>`;
+const xNav=(items)=>`<div class="xnav">${items.map(([t,ic,l])=>`<button class="${XV.t===t?'on':''}" onclick="ACT.xGo('${t}')"><span>${ic}</span><small>${l}</small></button>`).join('')}</div>`;
+
+/* ======== Loopz (kısa video) ======== */
+const LZK=[{k:'dans',n:'Dans challenge',ic:'💃',d:'Şarkınla dans akımı başlat. Tutarsa patlar.',song:1},{k:'trend',n:'Trend sesiyle video',ic:'📈',d:'Son şarkını trend seslere sok, viral şansı ↑',song:1},{k:'kulis',n:'Stüdyo kulisi',ic:'🎙',d:'Hayranlar perde arkasını sever'},{k:'komik',n:'Komik skeç',ic:'😂',d:'Eğlenceli içerik, geniş kitle'},{k:'duet',n:'Hayranla düet',ic:'🤝',d:'Hayranının videosuna düet at, sadakat ↑'},{k:'kombin',n:'Kombin dönüşümü',ic:'👗',d:'Stiline göre izlenir'}];
+ACT.ttMake=kk=>{const T=LZK.find(x=>x.k===kk);if(!T)return;const last=songsRel()[0];if(T.song&&!last){toast('Önce bir şarkı yayınlamalısın.');return}if(!appUse('tt'))return;
+ const F=S.fol,st=stil();let g=Math.round(25+F*RF(.002,.005)*(kk==='kombin'?1+st/40:1)),v=Math.round(fol('tt')*RF(.3,1.2)+R(500,3000)),boom=0;
+ if(kk==='dans'){if(ch(S.star?1:.15+(S.fame/400))){boom=1;g=Math.round(F*RF(.05,.1)+500);v*=R(15,40);last.pot*=2;log(`Loopz'da dans challenge'ın patladı! Herkes "${last.t}" ile video çekiyor. +${num(g)} takipçi`,'gold')}else{g=Math.round(10+F*.002);log('Loopz\'daki dans challenge pek tutmadı.','dim')}}
+ else if(kk==='trend'){last.pot*=1.2;S.tiktok=1;log(`Loopz'da "${last.t}" ile trend videosu çektin. +${num(g)} takipçi`)}
+ else if(kk==='duet'){add('happy',3);log(`Loopz'da bir hayranının videosuna düet attın, ortalık yıkıldı. +${num(g)} takipçi`,'good')}
+ else log(`Loopz'a ${T.n.toLowerCase()} videosu yükledin. +${num(g)} takipçi`);
+ if(!boom&&ch(.07)){boom=1;v*=R(8,20);g*=3;log('Videon For You sayfasında patladı! 🚀','gold')}
+ addF(g,'tt');appS().tt.mine.unshift({id:S.nid++,k:kk,t:T.n,song:T.song&&last?last.t:'',q:S.qt,v,l:Math.round(v*RF(.06,.14)),boom});XV.t='me';xDraw()};
+function ttCard(p,own){const lk=own?S.look:smLk(p.key);const n=own?smMyH():smName(p.key);const sc=p.sc||p.k||'dans';
+ return `<div class="lzv"><div class="lzbg">${PIC(sc,[lk],[own?S.age:26],'tall')}</div><div class="lzr"><div class="lzav">${smAvatar(own?'me':p.key,46)}</div><div>${smIc.heartF}<small>${vNum(p.l||Math.round(p.v*.09))}</small></div><div>${smIc.cm}<small>${vNum(Math.round((p.l||p.v*.09)*.04))}</small></div><div><svg viewBox="0 0 24 24"><path d="M14 4l7 7-7 7v-4c-6 0-9 2-11 6 1-7 4-11 11-12z" fill="#fff"/></svg><small>${vNum(Math.round((p.l||p.v*.09)*.02))}</small></div><div class="lzdisc"></div></div>
+ <div class="lzb"><b>@${esc(n)}</b>${p.boom?' <span class="lzfy">🚀 FYP</span>':''}<div>${esc(p.t)}</div><div class="lzsnd">♫ ${esc(p.song||p.snd||'orijinal ses')} · ${vNum(p.v)} izlenme</div></div></div>`}
+function ttView(){const A=appS().tt,t=XV.t;let body='';
+ if(t==='home'){const items=[...A.mine.slice(0,3).map(p=>[p,1]),...A.feed.slice(0,12).map(p=>[p,0])];body=`<div class="lzfeed">${items.length?items.map(([p,o])=>ttCard(p,o)).join(''):'<div class="smempty">Akış boş. Video çek ya da çeyrek geçsin.</div>'}</div>`;
+  return `<div class="lztop"><button class="smib" onclick="ACT.xClose()">${smIc.back}</button><span class="smdim">Takip edilen</span><b>Sana Özel</b><span style="width:40px"></span></div>`+body+xNav([['home','🏠','Ana sayfa'],['new','➕','Oluştur'],['ad','📣','Reklam'],['me','👤','Profil']])}
+ if(t==='new')body=`<div class="xnote">Bu çeyrek <b>${appLeft('tt')}/4</b> video hakkın var.</div>`+LZK.map(T=>`<button class="xopt" ${appLeft('tt')?'':'disabled'} onclick="ACT.ttMake('${T.k}')"><span>${T.ic}</span><div><b>${T.n}</b><small>${T.d}</small></div></button>`).join('');
+ if(t==='ad')body=adBox('tt');
+ if(t==='me'){const tot=A.mine.reduce((s,p)=>s+(p.l||0),0);body=`<div class="xprof">${smAvatar('me',90)}<b>@${esc(smMyH())}</b><div class="xstats"><div><b>${S.friends.length*3+40}</b><small>Takip</small></div><div><b>${num(fol('tt'))}</b><small>Takipçi</small></div><div><b>${vNum(tot)}</b><small>Beğeni</small></div></div></div><div class="lzgrid">${A.mine.map(p=>`<div class="lzg">${PIC(p.k==='ad'?'sarki':p.k,[S.look],[S.age],'wide')}<span>▷ ${vNum(p.v)}</span></div>`).join('')||'<div class="smempty" style="grid-column:1/-1">Henüz videon yok.</div>'}</div>`}
+ return xHead(t==='new'?'Video çek':t==='ad'?'Loopz Reklam':'Profil')+`<div class="xbody">${body}</div>`+xNav([['home','🏠','Ana sayfa'],['new','➕','Oluştur'],['ad','📣','Reklam'],['me','👤','Profil']])}
+
+/* ======== TubeX (video) ======== */
+const YTK=[{k:'vlog',n:'Vlog',ic:'🎥',d:'Bir günün; abone ↑'},{k:'kamera',n:'Klip kamera arkası',ic:'🎬',d:'Klibine ilgi ↑',c:()=>released().some(x=>x.clip)},{k:'lyric',n:'Lyric video',ic:'🎵',d:'Son şarkın için sözlü video; dinlenme ↑',song:1},{k:'canli',n:'Canlı performans',ic:'🎤',d:'Akustik/canlı kayıt; şöhret ↑',song:1},{k:'soru',n:'Soru-cevap',ic:'❓',d:'Hayranlarınla bağ kur; mutluluk ↑'}];
+ACT.ytMake=kk=>{const T=YTK.find(x=>x.k===kk);if(!T)return;if(T.c&&!T.c()){toast('Önce klip çekmelisin.');return}const last=songsRel()[0];if(T.song&&!last){toast('Önce bir şarkı yayınlamalısın.');return}if(!appUse('yt'))return;
+ const F=S.fol;let g=Math.round(20+F*RF(.0015,.0045)),v=Math.round(fol('yt')*RF(.2,.9)+R(300,2000));
+ if(kk==='kamera'){const c=released().find(x=>x.clip);if(c)c.pot*=1.1;log(`TubeX'e klip kamera arkası yükledin. +${num(g)} abone`)}
+ else if(kk==='lyric'){last.pot*=1.08;log(`TubeX'e "${last.t}" lyric videosu yükledin. +${num(g)} abone`)}
+ else if(kk==='canli'){last.pot*=1.06;add('happy',2);log(`TubeX'e "${last.t}" canlı performansını yükledin. +${num(g)} abone`,'good')}
+ else if(kk==='soru'){add('happy',3);log(`TubeX'te hayranlarının sorularını cevapladın. +${num(g)} abone`)}
+ else log(`TubeX kanalına vlog yükledin. +${num(g)} abone`);
+ addF(g,'yt');appS().yt.mine.unshift({id:S.nid++,k:kk,t:kk==='lyric'||kk==='canli'?`${S.first} - ${last.t} (${kk==='lyric'?'Lyric Video':'Canlı Performans'})`:pick({vlog:['Bir günüm benimle 🎥','Turne günlüğü','Yeni evimi gezdiriyorum'],kamera:['Klip kamera arkası 🎬','Klip setinde bir gün'],soru:['Sorularınızı cevapladım!','Hiç anlatmadığım şeyler…']}[kk]),q:S.qt,v,dur:`${R(3,18)}:${String(R(0,59)).padStart(2,'0')}`});XV.t='me';xDraw()};
+function ytTube(s){const l=s.hy&&s.hy.length?s.hy.reduce((a,h)=>a+((h.pl&&h.pl.tube)||0),0):0;return l}
+function ytThumb(sc,title,dur,lk,age){return `<div class="ytth">${PIC(sc,[lk],[age],'wide')}<div class="ytttl">${esc(title)}</div><span class="ytdur">${dur}</span></div>`}
+function ytRow(p,own){const lk=own?S.look:smLk(p.key);const ch_=own?(S.first+' '+(S.last||'')):(smNpc(p.key)||{}).n;
+ return `<div class="ytc">${ytThumb(p.sc||p.k,p.t,p.dur||'3:30',lk,own?S.age:26)}<div class="ytm">${smAvatar(own?'me':p.key,36)}<div><b>${esc(p.t)}</b><small>${esc(ch_)}${(own?S.fame>=40:smVer(p.key))?' ✔':''} · ${vNum(p.v)} görüntüleme · ${smAgo(p.q)}</small></div></div></div>`}
+function ytView(){const A=appS().yt,t=XV.t;let body='';
+ const mvs=released().filter(x=>x.clip).sort((a,b)=>(b.ra||0)-(a.ra||0)).map(s=>({k:'konser',sc:'konser',t:`${S.first} - ${s.t} (Official Video)`,v:Math.max(ytTube(s),R(1e3,5e3)),q:S.qt-Math.max(0,(S.age-(s.ra||S.age))*4),dur:`${R(2,4)}:${String(R(0,59)).padStart(2,'0')}`}));
+ if(t==='home'){const items=[...mvs.slice(0,2).map(p=>[p,1]),...A.mine.slice(0,3).map(p=>[p,1]),...A.feed.slice(0,10).map(p=>[p,0])];
+  body=`<div class="ytchips">${['Tümü','Müzik','Canlı','Vlog','Yeni yüklenenler'].map((c,i)=>`<span class="${i?'':'on'}">${c}</span>`).join('')}</div>`+(items.length?items.map(([p,o])=>ytRow(p,o)).join(''):'<div class="smempty">Henüz video yok.</div>')}
+ if(t==='new')body=`<div class="xnote">Bu çeyrek <b>${appLeft('yt')}/4</b> yükleme hakkın var.</div>`+YTK.map(T=>`<button class="xopt" ${appLeft('yt')?'':'disabled'} onclick="ACT.ytMake('${T.k}')"><span>${T.ic}</span><div><b>${T.n}</b><small>${T.d}</small></div></button>`).join('');
+ if(t==='ad')body=adBox('yt');
+ if(t==='me'){const all=[...mvs.map(p=>[p,1]),...A.mine.map(p=>[p,1])];const tv=all.reduce((s,[p])=>s+(p.v||0),0);
+  body=`<div class="ytban">${SCN('konser')}</div><div class="ytch">${smAvatar('me',72)}<div><b>${esc(S.first+' '+(S.last||''))}${S.fame>=40?' ✔':''}</b><small>@${esc(smMyH())} · ${num(fol('yt'))} abone · ${all.length} video</small><small>Toplam ${vNum(tv)} görüntüleme</small></div></div><div class="ytchips"><span class="on">Videolar</span><span>Shorts</span><span>Canlı</span></div>`+(all.length?all.map(([p,o])=>ytRow(p,o)).join(''):'<div class="smempty">Henüz videon yok.</div>')}
+ const logo=`<div class="ytlogo"><svg viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="4" fill="#ff0033"/><path d="M10 9l5 3-5 3z" fill="#fff"/></svg>TubeX</div>`;
+ return `<div class="xhd"><button class="smib" onclick="ACT.xClose()">${smIc.back}</button>${t==='home'?logo:`<div class="xtt">${t==='new'?'Video yükle':t==='ad'?'TubeX Reklam':'Kanalın'}</div>`}<span style="width:40px"></span></div><div class="xbody">${body}</div>`+xNav([['home','🏠','Ana sayfa'],['new','➕','Yükle'],['ad','📣','Reklam'],['me','📺','Kanalın']])}
+
+/* ======== Chirp (mikroblog) ======== */
+const CHK=[{k:'gundem',n:'Gündeme dair yaz',ic:'💬',d:'Risk: polemik çıkabilir',tx:['Bu ülkede sanatçı olmak gerçekten zor…','Herkes konuşuyor, ben de söyleyeyim:','Bugün gördüklerim beni çok üzdü.']},{k:'sarki',n:'Şarkını duyur',ic:'🎵',d:'Son şarkına ilgi ↑',song:1,tx:['"{song}" çıktı! Dinlediniz mi? 🎧','"{song}" için yorumlarınızı bekliyorum','Bu şarkıya çok emek verdim: "{song}"']},{k:'soru',n:'Hayranlara soru-cevap',ic:'❓',d:'Güvenli · mutluluk ↑',tx:['Sorularınızı alayım 👇','Sıradaki şarkı nasıl olsun?','Bir sonraki konser hangi şehirde olsun?']},{k:'laf',n:'Rakibe laf at',ic:'😏',d:'Atışma başlatır; takipçi de gelir, linç de',c:()=>S.fame>=20,tx:['Bazıları şarkı değil gürültü yapıyor 😏','Listelerde kim var kim yok, yakında görürüz','Taklitlerimizden sakının']},{k:'tesekkur',n:'Teşekkür',ic:'🙏',d:'Hayranlara teşekkür; sadakat ↑',tx:['Her şey için teşekkürler, iyi ki varsınız 🙏','Bu yolculukta yanımda olduğunuz için sağ olun','Sizsiz hiçbir şey olamazdım ❤️']}];
+ACT.chMake=(kk,ti)=>{const T=CHK.find(x=>x.k===kk);if(!T)return;const last=songsRel()[0];if(T.song&&!last){toast('Önce bir şarkı yayınlamalısın.');return}if(!appUse('x'))return;
+ const F=S.fol;let g=0;const txt=smFill(T.tx[ti]||T.tx[0],{song:last&&last.t});let l=Math.round(fol('x')*RF(.01,.05)+R(5,60));
+ if(kk==='gundem'){const r=Math.random();if(S.star||r<.5){g=F*RF(.005,.012);l*=4;log(`Chirp'teki paylaşımın gündem oldu. +${num(g)} takipçi`,'good')}else if(r<.75){g=-F*.01;add('happy',-8);smS().heat+=.1;log('Chirp\'teki paylaşımın polemik yarattı, linç yedin.','bad')}else{g=5;log('Chirp\'teki paylaşımın pek ilgi görmedi.','dim')}}
+ else if(kk==='sarki'){g=15+F*RF(.001,.003);last.pot*=1.05;log(`Chirp'te "${last.t}" şarkını duyurdun. +${num(g)} takipçi`)}
+ else if(kk==='soru'){g=10+F*RF(.001,.0025);add('happy',2);log(`Chirp'te hayranlarının sorularını cevapladın. +${num(g)} takipçi`)}
+ else if(kk==='laf'){if(ch(.55)){g=F*RF(.006,.014);l*=3;smS().beef=smS().beef||pick(ARTISTS2);log(`Chirp'te rakibine laf attın, gündem oldun. +${num(g)} takipçi`,'good')}else{g=-F*.006;add('happy',-5);smS().heat+=.08;log('Chirp\'te attığın laf ters tepti, linç yedin.','bad')}}
+ else{g=8+F*RF(.0008,.002);add('happy',1);log(`Chirp'te hayranlarına teşekkür ettin. +${num(g)} takipçi`)}
+ addF(Math.round(g),'x');appS().x.mine.unshift({id:S.nid++,me:1,t:txt,q:S.qt,l,rt:Math.round(l*RF(.1,.3)),rp:Math.round(l*RF(.05,.15))});XV.t='home';xDraw()};
+function chRow(p){const me=p.me;const nm=me?(S.first+' '+(S.last||'')):p.key?(smNpc(p.key)||{}).n:p.news?({muzikgundem:'Müzik Gündem',magazinhaber:'Magazin Haber',listeler_tr:'Listeler TR',sahnetr:'Sahne TR'}[p.h]||p.h):p.h;
+ const h=me?smMyH():p.key?smName(p.key):p.h;const av=me?smAvatar('me',42):p.key?smAvatar(p.key,42):`<div class="smcav" style="width:42px;height:42px;background:hsl(${smHash(p.h)%360} 45% 38%)">${p.news?'📰':p.h[0].toUpperCase()}</div>`;
+ const ver=me?S.fame>=40:p.news||(p.key&&smVer(p.key));
+ return `<div class="chr">${av}<div class="chb"><div><b>${esc(nm)}</b>${ver?'<span class="smtick" style="background:#1d9bf0">✔</span>':''} <span class="smdim">@${esc(h)} · ${smAgo(p.q)}</span></div><div class="cht">${esc(p.t)}</div><div class="cha"><span>💬 ${vNum(p.rp)}</span><span>🔁 ${vNum(p.rt)}</span><span>♡ ${vNum(p.l)}</span><span>📊 ${vNum(p.l*R(8,15))}</span></div></div></div>`}
+function chTrends(){const tr=[];const last=songsRel()[0];if(S.fame>=30)tr.push([S.first+' '+(S.last||''),'Müzik · Gündemde',Math.round(S.fame*800)]);if(last&&S.fame>=15)tr.push(['#'+smTr(last.t),'Müzik',Math.round(S.fame*300)]);if(smS().beef)tr.push([smS().beef,'Gündemde',R(5e3,4e4)]);tr.push(['#CumaKonseri','Türkiye',R(2e3,2e4)],['#YeniŞarkı','Müzik',R(3e3,3e4)],['#'+smTr(pick(ARTISTS2)),'Müzik',R(1e3,9e3)]);
+ return `<div class="xcard"><div class="xct">Türkiye gündemi</div>${tr.slice(0,6).map(([a,b,c],i)=>`<div class="chtr"><small class="smdim">${i+1} · ${b}</small><b>${esc(a)}</b><small class="smdim">${vNum(c)} gönderi</small></div>`).join('')}</div>`}
+function xView(){const A=appS().x,t=XV.t;let body='';
+ if(t==='home'){const items=[...A.mine.slice(0,4),...A.feed.slice(0,20)].sort((a,b)=>(b.q||0)-(a.q||0)||(b.id-a.id));
+  body=`<div class="chtabs"><span class="on">Sana özel</span><span>Takip edilenler</span></div><button class="chcomp" onclick="ACT.xGo('new')">${smAvatar('me',40)}<span>Neler oluyor?</span></button>`+(items.length?items.map(chRow).join(''):'<div class="smempty">Zaman akışı boş.</div>')}
+ if(t==='new')body=`<div class="xnote">Bu çeyrek <b>${appLeft('x')}/4</b> paylaşım hakkın var.</div>`+CHK.filter(T=>!T.c||T.c()).map(T=>`<div class="xcard"><div class="xct">${T.ic} ${T.n} <small class="smdim">· ${T.d}</small></div>${T.tx.map((x,i)=>`<button class="smcap" ${appLeft('x')?'':'disabled'} onclick="ACT.chMake('${T.k}',${i})">${esc(smFill(x,{song:(songsRel()[0]||{}).t}))}</button>`).join('')}</div>`).join('');
+ if(t==='tr')body=chTrends();
+ if(t==='ad')body=adBox('x');
+ if(t==='me')body=`<div class="chban">${SCN('kombin')}</div><div class="chpr">${smAvatar('me',80)}<b>${esc(S.first+' '+(S.last||''))}${S.fame>=40?' <span class="smtick" style="background:#1d9bf0">✔</span>':''}</b><span class="smdim">@${esc(smMyH())}</span><div>${S.genre&&GENRES[S.genre]?GENRES[S.genre].n+' sanatçısı · ':''}${esc(smCity())}</div><div><b>${S.friends.length*4+60}</b> <span class="smdim">Takip edilen</span> · <b>${num(fol('x'))}</b> <span class="smdim">Takipçi</span></div></div>`+(A.mine.length?A.mine.map(chRow).join(''):'<div class="smempty">Henüz gönderin yok.</div>');
+ const logo=`<div class="xtt" style="display:flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24" style="width:28px;height:28px"><path d="M12 3.5c5 0 9 3.4 9 7.6s-4 7.6-9 7.6c-.9 0-1.8-.1-2.6-.3L5 20.5l1.2-3.6C4.2 15.5 3 13.4 3 11.1 3 6.9 7 3.5 12 3.5z" fill="#1d9bf0"/></svg>Chirp</div>`;
+ return `<div class="xhd"><button class="smib" onclick="ACT.xClose()">${smIc.back}</button>${t==='home'?logo:`<div class="xtt">${{new:'Gönderi oluştur',tr:'Keşfet',ad:'Chirp Reklam',me:'Profil'}[t]}</div>`}<span style="width:40px"></span></div><div class="xbody">${body}</div>`+xNav([['home','🏠','Ana sayfa'],['tr','🔍','Keşfet'],['new','✏️','Yaz'],['ad','📣','Reklam'],['me','👤','Profil']])}
+
+(function(){const c=document.createElement('style');c.textContent=`#xapp{position:fixed;inset:0;z-index:70;display:none;background:#000;color:#f1f1f1;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}#xapp.on{display:block}.xw{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column}
+.xhd{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 6px) 8px 6px;border-bottom:1px solid #222}.xtt{font-weight:800;font-size:17px}.xbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:12px}
+.xnav{display:flex;justify-content:space-around;border-top:1px solid #222;padding:6px 0 calc(env(safe-area-inset-bottom) + 6px)}.xnav button{background:none;border:0;color:#aaa;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px}.xnav span{font-size:20px;filter:grayscale(1)}.xnav small{font-size:10.5px}.xnav .on{color:#fff}.xnav .on span{filter:none}
+.xnote{margin:12px;padding:10px 12px;border-radius:12px;background:#161616;font-size:13.5px;color:#ddd;line-height:1.45}.xcard{margin:12px;background:#121212;border-radius:14px;padding:12px}.xct{font-weight:700;margin-bottom:8px}
+.xopt{display:flex;gap:12px;align-items:center;width:calc(100% - 24px);margin:8px 12px;background:#161616;border:0;border-radius:14px;padding:14px;color:#fff;text-align:left}.xopt span{font-size:26px}.xopt b{display:block}.xopt small{color:#aaa;font-size:12.5px}.xopt:disabled{opacity:.35}
+.xadr{padding:10px 0;border-top:1px solid #222}.xadb{display:flex;gap:6px;margin-top:8px}.xadb button{flex:1;background:#232323;border:1px solid #333;border-radius:10px;color:#fff;padding:8px 4px;font-size:12px;font-weight:600}.xadb small{display:block;color:#7fd17f;font-weight:500;margin-top:2px}
+.xprof{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px}.xstats{display:flex;gap:26px;text-align:center}.xstats b{display:block;font-size:17px}.xstats small{color:#aaa}
+/* Loopz */
+#xapp.x-tt .xw{background:#000}.lztop{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:calc(env(safe-area-inset-top) + 6px) 8px 6px;max-width:520px;margin:0 auto}.lztop b{border-bottom:2px solid #fff;padding-bottom:3px}.lztop span,.lztop b{text-shadow:0 1px 4px #000}
+.lzfeed{flex:1;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}.lzv{position:relative;height:calc(100vh - 64px - env(safe-area-inset-bottom));scroll-snap-align:start;overflow:hidden;background:#111}.lzbg{position:absolute;inset:0}.lzbg .pa{animation:lzd 1.1s ease-in-out infinite alternate;transform-origin:50% 100%}@keyframes lzd{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-2.5%) rotate(1.5deg)}}
+.lzr{position:absolute;right:8px;bottom:110px;display:flex;flex-direction:column;align-items:center;gap:16px;z-index:2}.lzr>div{display:flex;flex-direction:column;align-items:center}.lzr svg{width:34px;height:34px;stroke:#fff;filter:drop-shadow(0 1px 3px #000)}.lzr small{font-size:12px;font-weight:600;text-shadow:0 1px 3px #000}.lzav .smav{border:2px solid #fff}
+.lzdisc{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#fe2c55 18%,#111 20%,#333 60%,#111 62%);animation:lzs 3s linear infinite}@keyframes lzs{to{transform:rotate(360deg)}}
+.lzb{position:absolute;left:12px;right:70px;bottom:20px;z-index:2;text-shadow:0 1px 4px #000;font-size:14px;line-height:1.4}.lzsnd{font-size:13px;margin-top:4px}.lzfy{background:#fe2c55;border-radius:6px;padding:1px 6px;font-size:11px}
+.lzgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.lzg{position:relative;aspect-ratio:3/4;overflow:hidden}.lzg span{position:absolute;left:6px;bottom:4px;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000}
+/* TubeX */
+#xapp.x-yt,#xapp.x-yt .xw{background:#0f0f0f}.ytlogo{display:flex;align-items:center;gap:4px;font-weight:800;font-size:19px;letter-spacing:-.5px}.ytlogo svg{width:30px;height:30px}
+.ytchips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px}.ytchips span{background:#272727;border-radius:8px;padding:6px 12px;font-size:13.5px;white-space:nowrap}.ytchips .on{background:#f1f1f1;color:#0f0f0f}
+.ytc{margin-bottom:18px}.ytth{position:relative;aspect-ratio:16/9;overflow:hidden}.ytttl{position:absolute;left:4%;top:8%;width:55%;font-weight:900;font-size:19px;line-height:1.1;text-transform:uppercase;color:#fff;text-shadow:2px 2px 0 #000,0 0 10px #000;z-index:2}.ytdur{position:absolute;right:8px;bottom:8px;background:#000c;border-radius:4px;padding:1px 5px;font-size:12px;font-weight:600;z-index:2}
+.ytm{display:flex;gap:12px;padding:10px 12px}.ytm b{display:block;font-size:14.5px;font-weight:600;line-height:1.3}.ytm small{display:block;color:#aaa;font-size:12.5px;margin-top:3px}
+.ytban{height:110px;overflow:hidden;position:relative}.ytban .scn{width:100%;height:100%}.ytch{display:flex;gap:14px;align-items:center;padding:14px}.ytch b{display:block;font-size:20px}.ytch small{display:block;color:#aaa;font-size:13px;margin-top:2px}
+/* Chirp */
+.chtabs{display:flex;border-bottom:1px solid #2f3336}.chtabs span{flex:1;text-align:center;padding:12px;color:#71767b;font-weight:600}.chtabs .on{color:#e7e9ea;box-shadow:inset 0 -4px 0 #1d9bf0}
+.chcomp{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid #2f3336;padding:12px 14px;color:#71767b;font-size:17px;text-align:left}
+.chr{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid #2f3336;font-size:14.5px}.chb{flex:1;min-width:0}.cht{margin:3px 0 8px;line-height:1.4}.cha{display:flex;justify-content:space-between;color:#71767b;font-size:13px;max-width:330px}
+.chtr{display:flex;flex-direction:column;padding:8px 0;border-top:1px solid #2f3336}.chtr b{font-size:15px}
+.chban{height:120px;overflow:hidden}.chban .scn{width:100%;height:100%}.chpr{display:flex;flex-direction:column;gap:4px;padding:0 14px 14px;border-bottom:1px solid #2f3336}.chpr .smav{margin-top:-40px;border:4px solid #000}.chpr b{font-size:19px}`;document.head.appendChild(c)})();
 
 /* ============ Performans: gömülü base64 görselleri açılışta bir kez blob URL'ye çevir ============
    Avatar SVG'leri artık 180 KB yerine ~3 KB; tarayıcı her görseli bir kez çözer ve önbellekte tutar. */
